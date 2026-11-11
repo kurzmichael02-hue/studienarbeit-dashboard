@@ -40,35 +40,59 @@ public class Startdaten implements ApplicationRunner {
 
         lektionMit("Russisch", "Erste Woerter", new String[][]{
                 {"Hallo", "Здравствуйте", "Zdravstvujte"},
+                {"Guten Morgen", "Доброе утро", "Dobroe utro"},
+                {"Tschuess", "Пока", "Poka"},
                 {"Danke", "Спасибо", "Spasibo"},
                 {"Bitte", "Пожалуйста", "Pozhalujsta"},
                 {"Ja", "Да", "Da"},
                 {"Nein", "Нет", "Net"},
                 {"Entschuldigung", "Извините", "Izvinite"},
+                {"Eins", "Один", "Odin"},
+                {"Zwei", "Два", "Dva"},
+                {"Drei", "Три", "Tri"},
                 {"Wasser", "Вода", "Voda"},
+                {"Essen", "Еда", "Jeda"},
                 {"Bahnhof", "Вокзал", "Vokzal"},
+                {"Toilette", "Туалет", "Tualet"},
+                {"Was kostet das", "Сколько это стоит", "Skolko eto stoit"},
         });
 
         lektionMit("Japanisch", "Erste Woerter", new String[][]{
                 {"Hallo", "こんにちは", "Konnichiwa"},
+                {"Guten Morgen", "おはよう", "Ohayou"},
+                {"Tschuess", "さようなら", "Sayounara"},
                 {"Danke", "ありがとう", "Arigatou"},
                 {"Ja", "はい", "Hai"},
                 {"Nein", "いいえ", "Iie"},
                 {"Entschuldigung", "すみません", "Sumimasen"},
+                {"Eins", "一", "Ichi"},
+                {"Zwei", "二", "Ni"},
+                {"Drei", "三", "San"},
                 {"Wasser", "水", "Mizu"},
+                {"Essen", "たべもの", "Tabemono"},
                 {"Bahnhof", "駅", "Eki"},
+                {"Toilette", "トイレ", "Toire"},
                 {"Wo ist", "どこですか", "Doko desu ka"},
+                {"Wie viel", "いくら", "Ikura"},
         });
 
         lektionMit("Koreanisch", "Erste Woerter", new String[][]{
                 {"Hallo", "안녕하세요", "Annyeonghaseyo"},
+                {"Guten Morgen", "좋은 아침", "Joeun achim"},
+                {"Tschuess", "안녕히 가세요", "Annyeonghi gaseyo"},
                 {"Danke", "감사합니다", "Gamsahamnida"},
                 {"Ja", "네", "Ne"},
                 {"Nein", "아니요", "Aniyo"},
                 {"Entschuldigung", "죄송합니다", "Joesonghamnida"},
+                {"Eins", "하나", "Hana"},
+                {"Zwei", "둘", "Dul"},
+                {"Drei", "셋", "Set"},
                 {"Wasser", "물", "Mul"},
+                {"Essen", "음식", "Eumsik"},
                 {"Bahnhof", "역", "Yeok"},
+                {"Toilette", "화장실", "Hwajangsil"},
                 {"Wo ist", "어디예요", "Eodiyeyo"},
+                {"Wie viel", "얼마예요", "Eolmayeyo"},
         });
     }
 
