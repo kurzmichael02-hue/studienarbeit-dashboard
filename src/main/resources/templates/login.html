@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Profilauswahl | Reise &amp; Sprache</title>
+
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+
+    <link rel="stylesheet"
+          th:href="@{/webjars/bootstrap-icons/1.13.2/font/bootstrap-icons.css}">
+
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+
+<main class="login-page">
+
+    <div class="text-center mb-5">
+
+        <i class="bi bi-airplane login-logo"></i>
+
+        <h1 class="fw-bold mt-3">
+            Reise- &amp; Sprachlern-Dashboard
+        </h1>
+
+        <p class="text-secondary">
+            Jajaja, erstmal anmelden nh 
+        </p>
+
+    </div>
+
+    <!-- Vorhandene Benutzer -->
+    <div class="profile-grid">
+
+        <form th:each="profil : ${benutzer}"
+              th:action="@{/login}"
+              method="post">
+
+            <input type="hidden"
+                   name="benutzerId"
+                   th:value="${profil.benutzerID}">
+
+            <button type="submit" class="profile-card">
+
+                <div class="profile-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <h5 th:text="${profil.vorname + ' ' + profil.nachname}">
+                    Benutzername
+                </h5>
+
+                <small class="text-secondary"
+                       th:text="${'Rang ' + profil.rang}">
+                    Rang 0
+                </small>
+
+            </button>
+
+        </form>
+
+        <!-- Neues Profil -->
+        <button type="button"
+                class="profile-card"
+                data-bs-toggle="collapse"
+                data-bs-target="#neuesProfil"
+                aria-expanded="false"
+                aria-controls="neuesProfil">
+
+            <div class="profile-avatar new-profile">
+                <i class="bi bi-plus-lg"></i>
+            </div>
+
+            <h5>Neues Profil</h5>
+
+            <small class="text-secondary">
+                Erstellen
+            </small>
+
+        </button>
+
+    </div>
+
+    <!-- Formular für ein neues Profil -->
+    <div class="collapse mt-4 w-100" id="neuesProfil">
+
+        <div class="login-form">
+
+            <h4 class="mb-4">Profil erstellen</h4>
+
+            <form th:action="@{/benutzer/neu}" method="post">
+
+                <div class="mb-3">
+
+                    <label for="vorname" class="form-label">
+                        Vorname
+                    </label>
+
+                    <input type="text"
+                           id="vorname"
+                           name="vorname"
+                           class="form-control"
+                           required>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="nachname" class="form-label">
+                        Nachname
+                    </label>
+
+                    <input type="text"
+                           id="nachname"
+                           name="nachname"
+                           class="form-control"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary w-100">
+
+                    Profil erstellen
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <footer class="text-secondary small mt-5">
+        © Mischayan
+    </footer>
+
+</main>
+
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}">
+</script>
+
+</body>
+</html>
