@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.16</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -19,10 +19,6 @@
 
     <properties>
         <java.version>21</java.version>
-        <!-- Patch-Versionen über dem Spring-Boot-Stand, wegen offener Dependabot-Alerts -->
-        <tomcat.version>10.1.61</tomcat.version>
-        <jackson-bom.version>2.21.8</jackson-bom.version>
-        <log4j2.version>2.25.5</log4j2.version>
     </properties>
 
     <dependencies>
@@ -69,6 +65,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
