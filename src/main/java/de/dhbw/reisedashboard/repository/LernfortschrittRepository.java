@@ -5,6 +5,7 @@ import de.dhbw.reisedashboard.model.Lernfortschritt;
 import de.dhbw.reisedashboard.model.Vokabel;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -15,4 +16,8 @@ import java.util.Optional;
 public interface LernfortschrittRepository extends JpaRepository<Lernfortschritt, Integer> {
 
     Optional<Lernfortschritt> findByBenutzerAndVokabel(Benutzer benutzer, Vokabel vokabel);
+
+    // Alle Lernfortschritte eines Benutzers. Fuers Dashboard, um zu zaehlen, wie viele Vokabeln
+    // das Profil schon geuebt hat und in welchen Sprachen.
+    List<Lernfortschritt> findByBenutzer(Benutzer benutzer);
 }
