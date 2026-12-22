@@ -32,14 +32,32 @@ class WiederholungTest {
 
     @Test
     void pausenWerdenLaenger() {
-        assertEquals(heute.plusDays(3), Wiederholung.naechsterTermin(1, true, heute));
-        assertEquals(heute.plusDays(7), Wiederholung.naechsterTermin(2, true, heute));
-        assertEquals(heute.plusDays(30), Wiederholung.naechsterTermin(5, true, heute));
+        assertEquals(heute.plusDays(1), Wiederholung.faelligAb(1, heute));
+        assertEquals(heute.plusDays(3), Wiederholung.faelligAb(2, heute));
+        assertEquals(heute.plusDays(7), Wiederholung.faelligAb(3, heute));
+        assertEquals(heute.plusDays(14), Wiederholung.faelligAb(4, heute));
+        assertEquals(heute.plusDays(30), Wiederholung.faelligAb(5, heute));
+    }
+
+    @Test
+    void einenTagVorAblaufDerPauseNochNichtFaelligAmTagDesAblaufsSchon() {
+        int[] pausen = {1, 3, 7, 14, 30};
+        for (int fach = 1; fach <= 5; fach++) {
+            LocalDate termin = Wiederholung.faelligAb(fach, heute);
+            int pause = pausen[fach - 1];
+            assertFalse(Wiederholung.istFaellig(termin, heute.plusDays(pause - 1)), "Fach " + fach);
+            assertTrue(Wiederholung.istFaellig(termin, heute.plusDays(pause)), "Fach " + fach);
+        }
     }
 
     @Test
     void nachFehlerMorgenWieder() {
-        assertEquals(heute.plusDays(1), Wiederholung.naechsterTermin(4, false, heute));
+        int fach = Wiederholung.naechstesFach(4, false);
+        LocalDate termin = Wiederholung.faelligAb(fach, heute);
+
+        assertEquals(heute.plusDays(1), termin);
+        assertFalse(Wiederholung.istFaellig(termin, heute));
+        assertTrue(Wiederholung.istFaellig(termin, heute.plusDays(1)));
     }
 
     @Test
@@ -54,5 +72,7 @@ class WiederholungTest {
     void ungueltigesFachKnallt() {
         assertThrows(IllegalArgumentException.class, () -> Wiederholung.naechstesFach(0, true));
         assertThrows(IllegalArgumentException.class, () -> Wiederholung.naechstesFach(6, false));
+        assertThrows(IllegalArgumentException.class, () -> Wiederholung.faelligAb(0, heute));
+        assertThrows(IllegalArgumentException.class, () -> Wiederholung.faelligAb(6, heute));
     }
 }

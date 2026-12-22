@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,17 +37,19 @@ public class DashboardService {
     private final SpracheRepository spracheRepository;
     private final LektionRepository lektionRepository;
     private final VokabelRepository vokabelRepository;
+    private final Clock uhr;
 
     public DashboardService(ReiseService reiseService, VokabelService vokabelService,
                             LernfortschrittRepository lernfortschrittRepository,
                             SpracheRepository spracheRepository, LektionRepository lektionRepository,
-                            VokabelRepository vokabelRepository) {
+                            VokabelRepository vokabelRepository, Clock uhr) {
         this.reiseService = reiseService;
         this.vokabelService = vokabelService;
         this.lernfortschrittRepository = lernfortschrittRepository;
         this.spracheRepository = spracheRepository;
         this.lektionRepository = lektionRepository;
         this.vokabelRepository = vokabelRepository;
+        this.uhr = uhr;
     }
 
     /**
@@ -55,7 +58,8 @@ public class DashboardService {
      */
     @Transactional(readOnly = true)
     public DashboardDaten fuer(Benutzer benutzer) {
-        LocalDate heute = LocalDate.now();
+        // Dieselbe Uhr wie im VokabelService, damit "anstehend" und "heute faellig" vom selben Tag ausgehen.
+        LocalDate heute = LocalDate.now(uhr);
 
         List<Reise> reisen = reiseService.reisenVonBenutzer(benutzer);
         List<ReiseKachel> anstehend = new ArrayList<>();
