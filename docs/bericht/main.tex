@@ -1,7 +1,11 @@
-\documentclass[12pt,a4paper]{scrreprt}
+\documentclass[12pt,a4paper,numbers=noenddot]{scrreprt}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Text im PDF kopier- und durchsuchbar halten (Umlaute, Ligaturen)
+\input{glyphtounicode}
+\pdfgentounicode=1
 \usepackage[ngerman]{babel}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{graphicx}
@@ -18,15 +22,58 @@
 \setcounter{biburlnumpenalty}{9000}
 \setcounter{biburlucpenalty}{9000}
 \setcounter{biburllcpenalty}{9000}
+% Der IEEE-Stil druckt bei Online-Quellen kein Erscheinungsjahr. Treiber wie im Stil,
+% ergaenzt um das Datum nach dem Feld note.
+\DeclareBibliographyDriver{online}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{author/editor+others/translator+others}%
+  \setunit{\adddot\addspace}%
+  \usebibmacro{title}%
+  \setunit{\adddot\addspace}%
+  \printlist{language}%
+  \setunit{\adddot\addspace}%
+  \usebibmacro{byauthor}%
+  \setunit{\adddot\addspace}%
+  \usebibmacro{byeditor+others}%
+  \setunit{\adddot\addspace}%
+  \printfield{version}%
+  \setunit{\adddot\addspace}%
+  \printfield{note}%
+  \setunit{\adddot\addspace}%
+  \usebibmacro{date}%
+  \newunit\newblock
+  \printlist{organization}%
+  \setunit{\adddot\addspace}%
+  \iftoggle{bbx:eprint}
+    {\usebibmacro{eprint}}
+    {}%
+  \setunit{\adddot\addspace}%
+  \newunit\newblock
+  \usebibmacro{url+urldate}%
+  \setunit{\adddot\addspace}%
+  \usebibmacro{addendum+pubstate}%
+  \setunit{\bibpagerefpunct}\newblock
+  \usebibmacro{pageref}%
+  \newunit\newblock
+  \iftoggle{bbx:related}
+    {\usebibmacro{related:init}%
+     \usebibmacro{related}}
+    {}%
+  \usebibmacro{finentry}}
+% etwas Dehnung im Literaturverzeichnis, sonst ragen einzelne Zeilen in den Rand
+\AtBeginBibliography{\emergencystretch=2em}
 \usepackage{hyperref}
-\hypersetup{hidelinks}
+\hypersetup{hidelinks,
+    pdftitle={Konzeption, Implementierung und Evaluation eines offlinefähigen Reise- und Sprachlern-Dashboards auf Basis eines Raspberry Pi},
+    pdfauthor={Michael Kurz, Schayan Goudarzi}}
 \usepackage{xurl} % lange URLs im Literaturverzeichnis an jeder Stelle umbrechen
 
 \onehalfspacing
 
 % Kapitel laufen im Textteil durch (kein erzwungener Seitenumbruch vor jedem Kapitel),
 % sonst entstehen halbleere Seiten. Vorspann, Literatur und Anhang bekommen \clearpage von Hand.
-\RedeclareSectionCommand[style=section, indent=0pt,
+\RedeclareSectionCommand[style=section, indent=0pt, tocnumwidth=2em,
     beforeskip=-5ex plus -1ex minus -.2ex, afterskip=2.5ex plus .2ex,
     font=\huge]{chapter}
 
@@ -79,7 +126,7 @@
 }
 @online{anki,
   author  = {{Anki}},
-  title   = {Anki: Powerful, intelligent flash cards},
+  title   = {Anki: powerful, intelligent flashcards},
   url     = {https://apps.ankiweb.net/},
   urldate = {2026-11-02}
 }
@@ -147,11 +194,29 @@
   url     = {https://apps.apple.com/de/app/lingodeer-sprachen-lernen/id1261193709},
   urldate = {2026-11-02}
 }
+@online{lingodeeroffline,
+  author  = {{LingoDeer}},
+  title   = {Can I learn offline?},
+  url     = {https://support.lingodeer.com/en/support/solutions/articles/61000282604-can-i-learn-offline-},
+  urldate = {2026-12-22}
+}
+@online{lingodeerfree,
+  author  = {{LingoDeer}},
+  title   = {Is LingoDeer free to use?},
+  url     = {https://support.lingodeer.com/en/support/solutions/articles/61000194357-is-lingodeer-free-how-does-pricing-work-},
+  urldate = {2026-12-22}
+}
+@online{ankimanual,
+  author  = {{Anki}},
+  title   = {Anki Manual: Managing Files and Your Collection},
+  url     = {https://docs.ankiweb.net/manual/files},
+  urldate = {2026-12-22}
+}
 @online{adventurelog,
   author  = {Morley, Sean},
-  title   = {AdventureLog: Self-hosted travel companion},
+  title   = {AdventureLog: Travel Log, Trip Planner \& World Map},
   url     = {https://adventurelog.app/},
-  urldate = {2026-11-02}
+  urldate = {2026-12-22}
 }
 % --- Normen (Katalogseiten; Volltext ueber die DHBW-Bibliothek) ---
 @manual{iso25010,
@@ -201,6 +266,7 @@
   publisher = {Weltbild},
   address   = {Augsburg},
   year      = {1999},
+  edition   = {27},
   note      = {Lizenzausgabe der Herder-Ausgabe, Erstauflage 1972},
   isbn      = {3-89350-179-7}
 }
@@ -281,9 +347,9 @@
 }
 @online{thymeleaf,
   author  = {{The Thymeleaf Team}},
-  title   = {Thymeleaf Documentation},
-  url     = {https://www.thymeleaf.org/documentation.html},
-  urldate = {2026-11-03}
+  title   = {Tutorial: Using Thymeleaf},
+  url     = {https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html},
+  urldate = {2026-12-22}
 }
 @online{h2db,
   author  = {{H2 Group}},
@@ -322,7 +388,8 @@
 }
 @online{locjapanese,
   author  = {{Library of Congress}},
-  title   = {ALA-LC Romanization Tables: Japanese},
+  title   = {Japanese Romanization Table. 2022 Version (ALA-LC Romanization Tables)},
+  year    = {2022},
   url     = {https://www.loc.gov/catdir/cpso/romanization/japanese.pdf},
   urldate = {2026-11-05}
 }
@@ -359,6 +426,53 @@
   pages     = {189--194},
   year      = {1996},
   doi       = {10.1201/9781498710411-35}
+}
+@article{bangor2009,
+  author  = {Bangor, Aaron and Kortum, Philip and Miller, James},
+  title   = {Determining What Individual SUS Scores Mean: Adding an Adjective Rating Scale},
+  journal = {Journal of Usability Studies},
+  volume  = {4},
+  number  = {3},
+  pages   = {114--123},
+  year    = {2009}
+}
+@article{bishop2015,
+  author  = {Bishop, Phillip A. and Herron, Robert L.},
+  title   = {Use and Misuse of the Likert Item Responses and Other Ordinal Measures},
+  journal = {International Journal of Exercise Science},
+  volume  = {8},
+  number  = {3},
+  pages   = {297--302},
+  year    = {2015},
+  doi     = {10.70252/LANZ1453}
+}
+@article{mircioiu2017,
+  author  = {Mircioiu, Constantin and Atkinson, Jeffrey},
+  title   = {A Comparison of Parametric and Non-Parametric Methods Applied to a Likert Scale},
+  journal = {Pharmacy},
+  volume  = {5},
+  number  = {2},
+  pages   = {1--12},
+  year    = {2017},
+  note    = {Artikel~26},
+  doi     = {10.3390/pharmacy5020026}
+}
+@online{painterwakefield2023,
+  author       = {Painter-Wakefield, Christopher},
+  title        = {A Practical Introduction to Databases},
+  version      = {0.1.2},
+  organization = {Runestone Academy},
+  year         = {2023},
+  url          = {https://runestone.academy/ns/books/published/practical_db/},
+  urldate      = {2026-12-22}
+}
+@online{w3cserviceworkers,
+  author  = {{World Wide Web Consortium}},
+  title   = {Service Workers Nightly},
+  date    = {2026-12-11},
+  note    = {W3C Candidate Recommendation Draft},
+  url     = {https://www.w3.org/TR/2026/CRD-service-workers-20261211/},
+  urldate = {2026-12-22}
 }
 @article{bangor2008,
   author  = {Bangor, Aaron and Kortum, Philip T. and Miller, James T.},
@@ -431,16 +545,16 @@
 }
 @online{jakartapersistence,
   author  = {{Eclipse Foundation}},
-  title   = {Jakarta Persistence 3.1 Specification},
-  year    = {2022},
-  url     = {https://jakarta.ee/specifications/persistence/3.1/},
-  urldate = {2026-11-05}
+  title   = {Jakarta Persistence 3.2 Specification},
+  year    = {2024},
+  url     = {https://jakarta.ee/specifications/persistence/3.2/},
+  urldate = {2026-12-22}
 }
 @online{hibernate,
-  author  = {{Red Hat}},
+  author  = {{Hibernate}},
   title   = {Hibernate ORM Documentation},
   url     = {https://hibernate.org/orm/documentation/},
-  urldate = {2026-11-05}
+  urldate = {2026-12-22}
 }
 @online{openjdk21,
   author  = {{Oracle}},
@@ -467,6 +581,18 @@
   url     = {https://www.raspberrypi.com/documentation/computers/remote-access.html},
   urldate = {2026-11-05}
 }
+@online{pios,
+  author  = {{Raspberry Pi Ltd}},
+  title   = {Raspberry Pi Documentation: Raspberry Pi OS},
+  url     = {https://www.raspberrypi.com/documentation/computers/os.html},
+  urldate = {2026-12-22}
+}
+@online{owaspcsrf,
+  author  = {{OWASP Foundation}},
+  title   = {Cross Site Request Forgery (CSRF)},
+  url     = {https://community.owasp.org/attacks/csrf},
+  urldate = {2026-12-22}
+}
 @online{maven,
   author  = {{Apache Software Foundation}},
   title   = {Apache Maven Project},
@@ -479,6 +605,69 @@
   url     = {https://git-scm.com/},
   urldate = {2026-11-05}
 }
+@online{owasptop10a01,
+  author  = {{OWASP Foundation}},
+  title   = {OWASP Top 10:2025. A01 Broken Access Control},
+  year    = {2025},
+  url     = {https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/},
+  urldate = {2026-12-22}
+}
+@online{owasptop10a03,
+  author  = {{OWASP Foundation}},
+  title   = {OWASP Top 10:2025. A03 Software Supply Chain Failures},
+  year    = {2025},
+  url     = {https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/},
+  urldate = {2026-12-22}
+}
+@online{dependabot,
+  author  = {{GitHub}},
+  title   = {Dependabot alerts},
+  url     = {https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts},
+  urldate = {2026-12-22}
+}
+@online{springsecuritycsrf,
+  author  = {{Broadcom}},
+  title   = {Spring Security Reference: Cross Site Request Forgery (CSRF)},
+  url     = {https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html},
+  urldate = {2026-12-22}
+}
+@online{springdatajpa,
+  author  = {{Broadcom}},
+  title   = {Spring Data JPA Reference: Defining Query Methods},
+  url     = {https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html},
+  urldate = {2026-12-22}
+}
+@online{springflash,
+  author  = {{Broadcom}},
+  title   = {Spring Framework Reference: Flash Attributes},
+  url     = {https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/flash-attributes.html},
+  urldate = {2026-12-22}
+}
+@online{springmockmvc,
+  author  = {{Broadcom}},
+  title   = {Spring Framework Reference: MockMvc Overview},
+  url     = {https://docs.spring.io/spring-framework/reference/testing/mockmvc/overview.html},
+  urldate = {2026-12-22}
+}
+@online{springtesttx,
+  author  = {{Broadcom}},
+  title   = {Spring Framework Reference: Transaction Management (TestContext Framework)},
+  url     = {https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/tx.html},
+  urldate = {2026-12-22}
+}
+@online{springboottest,
+  author  = {{Broadcom}},
+  title   = {Spring Boot Reference: Testing Spring Boot Applications},
+  url     = {https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html},
+  urldate = {2026-12-22}
+}
+@online{junit,
+  author  = {{JUnit}},
+  title   = {JUnit User Guide},
+  version = {6.0.3},
+  url     = {https://docs.junit.org/6.0.3/overview.html},
+  urldate = {2026-12-22}
+}
 \end{filecontents*}
 \addbibresource{literatur.bib}
 
@@ -490,6 +679,8 @@
 % Formularfelder beim Einbinden verloren. Nach jeder Aenderung am Formular neu erzeugen.
 % Das eigene Titelblatt darunter bleibt als Reserve auskommentiert.
 \includepdf[pages=1]{Deckblatt_flat.pdf}
+\pagenumbering{Roman}
+\setcounter{page}{2}
 \iffalse
 \begin{titlepage}
     \centering
@@ -518,11 +709,11 @@
 
 % ============================ VERANTWORTLICHKEITEN ============================
 % Gemeinschaftsarbeit mit Gemeinschaftsnote. In den Kapiteln wird der jeweils
-% verantwortliche Verfasser zusaetzlich in Klammern gekennzeichnet (Wunsch Schultheis).
+% verantwortliche Verfasser zusaetzlich genannt, als Satz am Kapitel-/Abschnittsanfang (Wunsch Schultheis).
 \clearpage
 \chapter*{Verantwortlichkeiten}
 \addcontentsline{toc}{chapter}{Verantwortlichkeiten}
-Diese Arbeit ist eine Gemeinschaftsarbeit. Die folgende Übersicht zeigt die Hauptverantwortung je Bereich; innerhalb der Kapitel ist der jeweils verantwortliche Verfasser zusätzlich in Klammern gekennzeichnet.
+Diese Arbeit ist eine Gemeinschaftsarbeit. Die folgende Übersicht zeigt die Hauptverantwortung je Bereich; zusätzlich ist der jeweils verantwortliche Verfasser zu Beginn eines Kapitels oder Abschnitts genannt.
 
 \vspace{0.5cm}
 \begin{tabular}{ll}
@@ -580,27 +771,29 @@ English abstract (200 to 300 words): research question, approach and main result
 \listoffigures
 \listoftables
 \clearpage
+\pagenumbering{arabic}
 
 % ============================ 1 EINLEITUNG ============================
 \chapter{Einleitung}
+Die Einleitung wurde gemeinsam bearbeitet.
 \section{Einordnung und Motivation}
-Im Jahr 2025 unternahmen 80,5~\% der deutschsprachigen Bevölkerung ab 14 Jahren mindestens eine Urlaubsreise von fünf oder mehr Tagen, und 78~\% dieser Reisen führten ins Ausland \cite{fur2026}. Vor Reiseantritt ist einiges vorzubereiten. Dazu gehören organisatorische Aufgaben wie das Planen der einzelnen Reisetage, das Erstellen einer Packliste und die Übersicht über das Budget, aber auch das Erlernen grundlegender Wörter und Redewendungen in der Sprache des Ziellandes.
+Im Jahr 2025 unternahmen 80,5~\% der deutschsprachigen Bevölkerung ab 14 Jahren in Deutschland mindestens eine Urlaubsreise von fünf oder mehr Tagen, und 78~\% dieser Reisen führten ins Ausland \cite{fur2026}. Zur Vorbereitung einer Reise gehören organisatorische Aufgaben wie das Planen der einzelnen Reisetage, das Erstellen einer Packliste und die Übersicht über das Budget, aber auch das Erlernen grundlegender Wörter und Redewendungen in der Sprache des Ziellandes.
 
-Beide Bereiche hängen zusammen: Der Wunsch, ins Ausland zu reisen, zählt zu den stärksten praktischen Motiven für das Erlernen einer Fremdsprache, wie eine Befragung von 229 Studierenden zeigt \cite{falcon2024}, und umgekehrt erleichtern Sprachkenntnisse die Orientierung vor Ort. In der Praxis werden Reiseorganisation und Sprachenlernen dennoch mit getrennten Werkzeugen bearbeitet.
+Beide Bereiche hängen zusammen: Der Wunsch, ins Ausland zu reisen, zählt zu den stärksten praktischen Motiven für das Erlernen einer Fremdsprache; in einer Befragung von 229 Englischlernenden an einer Universität in Ecuador erhielt er unter den praktischen Motiven die höchste Zustimmung \cite{falcon2024}. Umgekehrt erleichtern Sprachkenntnisse die Orientierung vor Ort. In der Praxis werden Reiseorganisation und Sprachenlernen dennoch mit getrennten Werkzeugen bearbeitet.
 
-Für beide Bereiche existieren zahlreiche digitale Anwendungen; allein für die Urlaubsplanung nutzen Reisende im Schnitt vier verschiedene Apps \cite{bitkom2019}. Die Reiseplanung decken Dienste wie Wanderlog \cite{wanderlog} oder TripIt \cite{tripit} ab, für das Sprachenlernen stehen Applikationen wie Duolingo \cite{duolingo}, Babbel \cite{babbel} oder Anki \cite{anki} zur Verfügung. Diese Produkte konzentrieren sich jeweils nur auf einen Teilbereich, setzen in der Regel eine kontinuierliche Internetverbindung voraus und speichern Inhalte sowie persönliche Nutzerdaten in der Cloud, wie die Marktanalyse in Kapitel~3 zeigt. Wer eine Reise vorbereitet, muss seine Daten daher über mehrere Anbieter verteilen und gibt die Kontrolle darüber teilweise ab.
+Für beide Bereiche existieren zahlreiche digitale Anwendungen; nach einer Bitkom-Umfrage von 2019 haben Bundesbürger im Durchschnitt rund vier Reise-Apps auf ihrem Smartphone oder Tablet installiert \cite{bitkom2019}. Die Reiseplanung decken Dienste wie Wanderlog \cite{wanderlog} oder TripIt \cite{tripit} ab, für das Sprachenlernen stehen Anwendungen wie Duolingo \cite{duolingo}, Babbel \cite{babbel} oder Anki \cite{anki} zur Verfügung. Diese Produkte konzentrieren sich jeweils nur auf einen Teilbereich. Die kommerziellen Dienste sind kontobasiert und speichern Inhalte sowie persönliche Nutzerdaten beim Anbieter; offline sind sie nur eingeschränkt oder gegen Aufpreis nutzbar, wie die Marktanalyse in Kapitel~3 für Wanderlog, TripIt und LingoDeer zeigt. Eine Ausnahme bildet Anki mit lokaler Datenhaltung. Wer eine Reise vorbereitet, muss seine Daten daher über mehrere Anbieter verteilen und gibt die Kontrolle darüber teilweise ab.
 
-Gerade im Ausland ist eine stabile Internetverbindung aber nicht immer gegeben. Die Inlandspreise des EU-Roamings gelten nur innerhalb der EU; außerhalb dürfen die Anbieter weiterhin Aufschläge erheben, sodass insbesondere die mobile Datennutzung dort meist wesentlich teurer ist \cite{bnetza2023, vznrw}. Das betrifft alle drei in dieser Arbeit betrachteten Regionen. Unterwegs, wo die Apps am ehesten gebraucht werden, sind cloudgebundene Anwendungen damit nur eingeschränkt nutzbar.
+Gerade im Ausland ist die mobile Internetnutzung aber nicht überall zu Inlandsbedingungen möglich. Die Inlandspreise des EU-Roamings gelten nur innerhalb der EU sowie in Island, Liechtenstein und Norwegen; außerhalb dürfen die Anbieter weiterhin Aufschläge erheben, sodass insbesondere die mobile Datennutzung dort meist wesentlich teurer ist \cite{bnetza2023, vznrw}. Das betrifft Russland, Japan und Korea, die in dieser Arbeit exemplarisch betrachteten Regionen (Abschnitt~1.3). Unterwegs sind cloudgebundene Anwendungen damit nur eingeschränkt oder nur mit Mehrkosten nutzbar.
 
 Beide Bereiche werden somit bislang getrennt und überwiegend cloudgebunden abgedeckt. Daraus ergibt sich die im folgenden Abschnitt dargestellte Problemstellung.
 
 \section{Problemstellung}
-Die Vorbereitung einer Auslandsreise umfasst zwei Aufgabenbereiche, die bislang getrennt voneinander bearbeitet werden: a) die organisatorische Planung der Reise und b) die sprachliche Vorbereitung auf das jeweilige Zielland. Für beide Bereiche existieren zwar etablierte Anwendungen, eine integrierte Lösung, die beide Bereiche verbindet und dabei ohne ständige Internetverbindung sowie ohne Auslagerung der persönlichen Daten an externe Anbieter auskommt, fehlt bislang jedoch.
+Die Vorbereitung einer Auslandsreise umfasst zwei Aufgabenbereiche, die bislang getrennt voneinander bearbeitet werden: a) die organisatorische Planung der Reise und b) die sprachliche Vorbereitung auf das jeweilige Zielland. Für beide Bereiche existieren etablierte Anwendungen. Unter den in Kapitel~3 betrachteten Systemen findet sich aber keines, das beide Bereiche verbindet und dabei ohne ständige Internetverbindung sowie ohne Auslagerung der persönlichen Daten an externe Anbieter auskommt.
 
-Diese Studienarbeit untersucht daher, inwiefern sich ein offlinefähiges, lokal auf einem Raspberry Pi betriebenes Dashboard umsetzen lässt, das Reiseplanung und Sprachenlernen in einer einzigen Anwendung vereint. Diese Leitfrage wird in drei Teilfragen untergliedert. Zunächst ist zu klären, welche funktionalen und nichtfunktionalen Anforderungen potenzielle Nutzer an ein solches System stellen. Darauf aufbauend stellt sich die Frage, wie sich ein solches System technisch auf einem Raspberry Pi umsetzen lässt. Abschließend ist zu untersuchen, inwieweit der entwickelte Prototyp die ermittelten Anforderungen hinsichtlich Funktionalität und Benutzbarkeit erfüllt.
+Diese Studienarbeit untersucht daher, inwiefern sich ein offlinefähiges, lokal auf einem Raspberry Pi betriebenes Dashboard umsetzen lässt, das Reiseplanung und Sprachenlernen in einer einzigen Anwendung vereint. Diese Leitfrage wird in drei Teilfragen untergliedert. Zunächst ist zu klären, welche funktionalen und nichtfunktionalen Anforderungen Personen aus der Zielgruppe an ein solches System stellen. Darauf aufbauend stellt sich die Frage, wie sich ein solches System technisch auf einem Raspberry Pi umsetzen lässt. Abschließend ist zu untersuchen, inwieweit der entwickelte Prototyp die ermittelten Anforderungen hinsichtlich Funktionalität, Antwortzeiten und Gebrauchstauglichkeit erfüllt und welche Vor- und Nachteile die lokale Bereitstellung gegenüber cloudgebundenen Diensten hat.
 
 \section{Zielsetzung}
-Die Arbeit zielt nicht darauf, bestehende Reiseplaner oder Sprachlern-Apps zu ersetzen, sondern beide Funktionen in einer lokal betriebenen, offlinefähigen Anwendung zusammenzuführen. Entwickelt wird ein Prototyp eines Reise- und Sprachlern-Dashboards auf Basis eines Raspberry Pi, der ohne Internetverbindung im lokalen Netzwerk läuft. Im Einzelnen soll die Anwendung die Planung einer Reise an einem Ort bündeln, also Reiseziele, Tagesplanung, Packlisten und Budget, und zugleich das Lernen der Zielsprache durch Vokabeln, Lektionen und Quiz unterstützen. Der Lernfortschritt wird dabei je Benutzer nachvollziehbar festgehalten. Die gesamte Anwendung soll vollständig offline und datensparsam auf lokaler Hardware funktionieren. Betrachtet werden exemplarisch die Regionen Russland, Japan und Korea. Als erfolgreich gilt die Umsetzung, wenn die aus der Problemstellung abgeleiteten Aufgaben nachvollziehbar bearbeitet und die zuvor erhobenen Anforderungen durch den Prototyp erfüllt werden.
+Die Arbeit zielt nicht darauf, bestehende Reiseplaner oder Sprachlern-Apps zu ersetzen, sondern beide Funktionen in einer lokal betriebenen, offlinefähigen Anwendung zusammenzuführen. Entwickelt wird ein Prototyp eines Reise- und Sprachlern-Dashboards auf Basis eines Raspberry Pi, der ohne Internetverbindung im lokalen Netzwerk läuft. Ausgelegt ist der Prototyp auf die Vorbereitung einer Reise zu Hause. Unterwegs bleibt er nutzbar, wenn der Raspberry Pi mitgeführt wird und ein lokales Netz bereitsteht, etwa der Hotspot eines Smartphones (Abschnitt~2.5.5). Diese Einschränkung wird in Kapitel~8 bewertet. Im Einzelnen soll die Anwendung die Planung einer Reise an einem Ort bündeln, also Reiseziele, Tagesplanung, Packlisten, Budget und Notizen, und zugleich das Lernen der Zielsprache durch Vokabeln, Lektionen und Quiz unterstützen. Der Lernfortschritt wird dabei je Benutzer nachvollziehbar festgehalten. Weil der Raspberry Pi als gemeinsames Gerät im Heimnetz steht, soll die Anwendung von mehreren Personen eines Haushalts mit getrennten Profilen genutzt werden können (Abschnitt~2.1.4). Die gesamte Anwendung soll vollständig offline und datensparsam auf lokaler Hardware funktionieren. Laufende Gebühren an einen Anbieter sollen nicht anfallen. Betrachtet werden exemplarisch die Regionen Russland, Japan und Korea. Nicht Bestandteil der Arbeit sind eine Kartennavigation, eine mobile App und eine cloudbasierte Synchronisation. Als erfolgreich gilt die Umsetzung, wenn die aus der Problemstellung abgeleiteten Aufgaben nachvollziehbar bearbeitet und die zuvor erhobenen Anforderungen durch den Prototyp erfüllt werden.
 
 \section{Aufgabenstellung}
 Aus der zuvor beschriebenen Problemstellung ergeben sich die folgenden Aufgaben, die im weiteren Verlauf der Arbeit bearbeitet werden:
@@ -622,6 +815,7 @@ Aus der zuvor beschriebenen Problemstellung ergeben sich die folgenden Aufgaben,
         \item Systemarchitektur entwerfen
         \item Datenmodell entwerfen
         \item Oberfläche konzipieren (Wireframes)
+        \item Sicherheitskonzept festlegen
     \end{enumerate}
     \item Implementierung
     \begin{enumerate}[label*=\arabic*.]
@@ -630,36 +824,36 @@ Aus der zuvor beschriebenen Problemstellung ergeben sich die folgenden Aufgaben,
     \end{enumerate}
     \item Evaluation
     \begin{enumerate}[label*=\arabic*.]
-        \item Verifikation durch Funktions- und Datenbanktests
-        \item Validierung durch einen Usability-Test mit Testnutzern
+        \item Prototyp durch Funktions- und Datenbanktests, einen Offline-Test und die Messung der Antwortzeiten verifizieren
+        \item Prototyp durch einen Usability-Test mit Testpersonen validieren
     \end{enumerate}
 \end{enumerate}
 
 \section{Aufbau der Arbeit}
-Die Arbeit gliedert sich in zehn Kapitel. Kapitel~2 stellt die Grundlagen bereit. Kapitel~3 analysiert vergleichbare Systeme und leitet die Marktlücke ab, Kapitel~4 erhebt und priorisiert die Anforderungen. Kapitel~5 entwickelt das Konzept aus Architektur, Datenmodell und Oberfläche, Kapitel~6 schildert die Implementierung und den Betrieb auf dem Raspberry Pi. Kapitel~7 evaluiert das Ergebnis, Kapitel~8 reflektiert es kritisch und Kapitel~9 gibt einen Ausblick. Kapitel~10 fasst die eingesetzten Methoden und Werkzeuge zusammen.
+Die Arbeit gliedert sich in zehn Kapitel. Kapitel~2 stellt die Grundlagen bereit. Kapitel~3 analysiert vergleichbare Systeme und leitet die Marktlücke ab, Kapitel~4 erhebt und priorisiert die Anforderungen. Kapitel~5 entwickelt das Konzept aus Architektur, Datenmodell, Oberfläche und Sicherheitskonzept, Kapitel~6 schildert die Implementierung und den Betrieb auf dem Raspberry Pi. Kapitel~7 evaluiert das Ergebnis, bewertet es wirtschaftlich und unter dem Gesichtspunkt der Nachhaltigkeit und beantwortet in Abschnitt~7.6 die Leitfrage aus Abschnitt~1.2. Kapitel~8 reflektiert das Ergebnis kritisch und Kapitel~9 gibt einen Ausblick. Kapitel~10 fasst die eingesetzten Methoden und Werkzeuge zusammen.
 
 % ============================ 2 GRUNDLAGEN ============================
 \chapter{Grundlagen}
-Dieses Kapitel stellt die Grundlagen bereit, auf denen die folgenden Kapitel aufbauen. Die Begriffe und Methoden stehen in den Abschnitten~2.1 bis 2.4, die technischen Grundlagen und die eingesetzten Werkzeuge in den Abschnitten~2.5 und 2.6. Hier geht es nur darum, was die Konzepte sind und woher sie stammen; wie sie in dieser Arbeit angewendet werden, zeigen die Kapitel~3 bis 7 jeweils mit Verweis hierher. Die Auswahl beschränkt sich auf das, was für das Verständnis der Marktanalyse, der Anforderungsanalyse, der Konzeption und der Evaluation notwendig ist.
+Dieses Kapitel stellt die Grundlagen bereit, auf denen die folgenden Kapitel aufbauen. Die Begriffe und Methoden stehen in den Abschnitten~2.1 bis 2.4, die technischen Grundlagen und die eingesetzten Werkzeuge in den Abschnitten~2.5 und 2.6. Das Kapitel erklärt die Konzepte und ihre Herkunft. Wo eine Grundlage eine Entscheidung dieser Arbeit unmittelbar begründet, ist das an der Stelle vermerkt. Die Anwendung der Konzepte zeigen die Kapitel~3 bis 7. Die Auswahl beschränkt sich auf das, was für das Verständnis der Marktanalyse, der Anforderungsanalyse, der Konzeption und der Evaluation notwendig ist. Die Grundlagen wurden gemeinsam bearbeitet.
 
 \section{Begriffliche Grundlagen}
 
 \subsection{Dashboard}
-Wexler, Shaffer und Cotgreave definieren ein Dashboard als visuelle Darstellung von Daten, die dazu dient, Zustände zu überwachen oder Verständnis zu erleichtern, und merken an, dass es daneben zahlreiche engere Definitionen gibt \cite[Einleitung]{wexler2017}. Eine solche engere Fassung stammt von Few: Ein Dashboard ist für ihn die visuelle Darstellung der wichtigsten Informationen, die zum Erreichen eines oder mehrerer Ziele benötigt werden, so verdichtet und auf einem einzigen Bildschirm angeordnet, dass sie auf einen Blick überwacht werden können \cite[S.~34]{few2006}. Beide Definitionen kommen aus der Überwachung von Kennzahlen in Unternehmen. In dieser Arbeit wird der Begriff etwas weiter gefasst: Das Reise- und Sprachlern-Dashboard bündelt auf einer gemeinsamen Startseite nicht nur Informationen, etwa die nächste Reise und die heute fälligen Vokabeln, sondern auch den Einstieg in die Funktionen beider Bereiche. Der Kern der Definition bleibt erhalten: eine Seite, die ohne Suchen zeigt, was gerade ansteht.
+Wexler, Shaffer und Cotgreave definieren ein Dashboard als visuelle Darstellung von Daten, die dazu dient, Zustände zu überwachen oder das Verständnis zu erleichtern, und merken an, dass es daneben zahlreiche engere Definitionen gibt \cite[Einleitung]{wexler2017}. Eine solche engere Fassung stammt von Few: Ein Dashboard ist für ihn die visuelle Darstellung der wichtigsten Informationen, die zum Erreichen eines oder mehrerer Ziele benötigt werden, so verdichtet und auf einem einzigen Bildschirm angeordnet, dass sie auf einen Blick überwacht werden können \cite[S.~34]{few2006}. Beide Definitionen kommen aus der Überwachung von Kennzahlen in Unternehmen. In dieser Arbeit wird der Begriff etwas weiter gefasst: Das Reise- und Sprachlern-Dashboard bündelt auf einer gemeinsamen Startseite nicht nur Informationen, etwa die nächste Reise und die heute fälligen Vokabeln, sondern auch den Einstieg in die Funktionen beider Bereiche. Der Kern der Definition bleibt erhalten: eine Seite, die ohne Suchen die aktuell relevanten Informationen zeigt.
 
 \subsection{Offlinefähigkeit}
-Eine Anwendung gilt in dieser Arbeit als offlinefähig, wenn sämtliche Funktionen ohne Verbindung zum Internet nutzbar sind. Das schließt nicht aus, dass die Anwendung über ein lokales Netzwerk erreicht wird; entscheidend ist, dass keine Komponente auf Dienste außerhalb dieses Netzwerks angewiesen ist. ISO/IEC~25010 nennt den Betrieb ohne Netzverbindung als einen Nutzungskontext, auf den ein Produkt ausgelegt sein kann \cite[Abschn.~3.8]{iso25010} (zur technischen Umsetzung vgl. Abschnitt~2.5.5).
+Eine Anwendung gilt in dieser Arbeit als offlinefähig, wenn sämtliche Funktionen ohne Verbindung zum Internet nutzbar sind. Das schließt nicht aus, dass die Anwendung über ein lokales Netzwerk erreicht wird; entscheidend ist, dass keine Komponente auf Dienste außerhalb dieses Netzwerks angewiesen ist. ISO/IEC~25010 führt den Betrieb ohne Netzverbindung als Beispiel für einen veränderten Nutzungskontext an, an den sich ein Produkt anpassen lassen soll \cite[Abschn.~3.8.1, Anm.~3]{iso25010} (zur technischen Umsetzung vgl. Abschnitt~2.5.5).
 
 \subsection{Lokale Datenhaltung und Datensparsamkeit}
-Von der Offlinefähigkeit zu unterscheiden ist die lokale Datenhaltung: Die Daten liegen auf einem Gerät unter Kontrolle der Nutzer und nicht auf den Servern eines Anbieters. Beide Eigenschaften treten getrennt voneinander auf, wie die Marktanalyse in Kapitel~3 zeigt. Lokale Datenhaltung ist zugleich die einfachste Form von Datensparsamkeit. Die Datenschutz-Grundverordnung verlangt in Artikel~5 Absatz~1, dass personenbezogene Daten dem Zweck angemessen und auf das notwendige Maß beschränkt sein müssen \cite{dsgvo}. Für eine privat genutzte Anwendung im eigenen Haushalt gilt die Verordnung nach Artikel~2 Absatz~2 zwar nicht unmittelbar; der Grundsatz dient hier dennoch als Maßstab, weil Reisedaten und Lernstände persönliche Daten sind, die bei den in Kapitel~3 betrachteten Produkten beim Anbieter liegen.
+Von der Offlinefähigkeit zu unterscheiden ist die lokale Datenhaltung: Die Daten liegen auf einem Gerät unter Kontrolle der Nutzer und nicht auf den Servern eines Anbieters. Beide Eigenschaften treten getrennt voneinander auf, wie die Marktanalyse in Kapitel~3 zeigt. Lokale Datenhaltung berührt zugleich den Datenschutz, weil keine personenbezogenen Daten an einen Anbieter übermittelt werden. Davon zu unterscheiden ist die Datensparsamkeit, die den Umfang der erhobenen Daten betrifft. Die Datenschutz-Grundverordnung verlangt in Artikel~5 Absatz~1 Buchstabe~c unter dem Stichwort Datenminimierung, dass personenbezogene Daten dem Zweck angemessen und auf das notwendige Maß beschränkt sein müssen \cite{dsgvo}. Für eine privat genutzte Anwendung im eigenen Haushalt gilt die Verordnung nach Artikel~2 Absatz~2 Buchstabe~c zwar nicht unmittelbar; der Grundsatz dient hier dennoch als Maßstab, weil Reisedaten und Lernstände persönliche Daten sind, die bei den kommerziellen Produkten aus Kapitel~3 (Wanderlog, TripIt, LingoDeer) beim Anbieter liegen.
 
 \subsection{Mehrbenutzerbetrieb auf einem Gerät}
-Läuft eine Anwendung auf einem Gerät, das mehrere Personen im selben Haushalt nutzen, müssen deren Daten voneinander getrennt werden: Die Reisen und Lernstände einer Person dürfen nicht in denen einer anderen auftauchen. Üblich ist dafür ein Benutzerkonto mit Passwort. In einem privaten WLAN hat das Passwort jedoch keinen Mehrwert, weil nur Personen im Haushalt das Gerät erreichen und der Schutz des Geräts selbst über den Zugang zum WLAN erfolgt. Diese Arbeit verwendet deshalb Profile ohne Passwort: Beim Start wählt die Person ihr Profil aus, und die Anwendung merkt sich die Wahl für die Dauer der Nutzung. Streaming-Dienste wie Netflix machen es mit ihrer Profilauswahl genauso. Technisch beruht das Verfahren auf Sitzungen (Abschnitt~2.5.3); die Einordnung als Sicherheitsmerkmal folgt in Abschnitt~2.3.1.
+Läuft eine Anwendung auf einem Gerät, das mehrere Personen im selben Haushalt nutzen, müssen deren Daten voneinander getrennt werden: Die Reisen und Lernstände einer Person dürfen nicht in denen einer anderen erscheinen. Üblich ist dafür ein Benutzerkonto mit Passwort. Diese Arbeit setzt voraus, dass das Gerät in einem privaten WLAN steht, zu dem nur Personen des Haushalts Zugang haben. Unter dieser Annahme trennen Profile ohne Passwort die Daten der Haushaltsmitglieder; einen Schutz vor Angreifern ersetzen sie nicht (Abschnitt~5.4). Beim Start wählt die Person ihr Profil aus, und die Anwendung merkt sich die Wahl für die Dauer der Nutzung. Technisch beruht das Verfahren auf Sitzungen (Abschnitt~2.5.3); die Einordnung in das Qualitätsmodell folgt in Abschnitt~2.3.1.
 
 \section{Lernen von Vokabeln}
 
 \subsection{Vergessenskurve}
-Ebbinghaus untersuchte 1885 in Selbstversuchen mit sinnlosen Silben, wie viel von Gelerntem nach bestimmten Zeitabständen noch verfügbar ist. Er maß dazu, wie viel Aufwand das erneute Lernen bis zur fehlerfreien Wiedergabe im Vergleich zum ersten Lernen ersparte. Das Ergebnis ist die nach ihm benannte Vergessenskurve: Der Verlust ist unmittelbar nach dem Lernen am größten und verlangsamt sich danach deutlich \cite{ebbinghaus1885}. Für das Vokabellernen folgt daraus, dass eine einmal gelernte Vokabel früh wiederholt werden muss, später aber immer seltener.
+Ebbinghaus untersuchte in Selbstversuchen mit sinnlosen Silben, wie viel von Gelerntem nach bestimmten Zeitabständen noch verfügbar ist. Die Ergebnisse veröffentlichte er 1885. Er maß dazu, wie viel Aufwand das erneute Lernen bis zur fehlerfreien Wiedergabe im Vergleich zum ersten Lernen ersparte. Das Ergebnis ist die nach ihm benannte Vergessenskurve: Das Vergessen verläuft unmittelbar nach dem Lernen am schnellsten und verlangsamt sich danach deutlich \cite{ebbinghaus1885}. Für das Vokabellernen folgt daraus, dass eine einmal gelernte Vokabel früh wiederholt werden muss, später aber immer seltener.
 
 \subsection{Verteilte Wiederholung und das Leitner-System}
 Ebbinghaus beobachtete außerdem, dass über mehrere Tage verteilte Wiederholungen wirksamer sind als dieselbe Zahl von Wiederholungen an einem Tag \cite{ebbinghaus1885}. Dieser Abstandseffekt hält auch moderner Prüfung stand: Cepeda et al. fassen in einer Meta-Analyse Studien zum verbalen Erinnern zusammen und zeigen, dass verteiltes Lernen dem geballten Lernen über verschiedene Abstände und Behaltensintervalle hinweg überlegen ist \cite{cepeda2006}.
@@ -688,13 +882,13 @@ Leitner übertrug das Prinzip 1972 in ein praktisches Verfahren mit Karteikarten
 \end{figure}
 
 \subsection{Abrufeffekt}
-Neben dem Abstand spielt die Art der Wiederholung eine Rolle. Karpicke und Roediger zeigen, dass das aktive Abrufen aus dem Gedächtnis, wie es eine Karteikartenabfrage verlangt, mehr zum langfristigen Behalten beiträgt als wiederholtes Lesen desselben Stoffs \cite{karpicke2008}. Beides zusammen spricht dafür, Vokabeln abzufragen statt nur anzuzeigen, und die Abfragen über die Zeit zu verteilen.
+Neben dem Abstand spielt die Art der Wiederholung eine Rolle. Karpicke und Roediger zeigen, dass das aktive Abrufen aus dem Gedächtnis, wie es eine Karteikartenabfrage verlangt, mehr zum langfristigen Behalten beiträgt als wiederholtes Lesen desselben Stoffs \cite{karpicke2008}. Beides zusammen spricht dafür, Vokabeln abzufragen, statt sie nur anzuzeigen, und die Abfragen über die Zeit zu verteilen.
 
 \subsection{Sprachniveau für Reisende}
-Wie viel Sprache eine Reisende oder ein Reisender überhaupt braucht, lässt sich mit dem Gemeinsamen Europäischen Referenzrahmen für Sprachen einordnen. Er beschreibt sechs Niveaustufen von A1 bis C2. Auf der Stufe A1 kann eine Person vertraute, alltägliche Ausdrücke und einfache Sätze verstehen und verwenden, sich und andere vorstellen und auf einfache Fragen zur Person antworten; auf A2 kommen Sätze und häufig gebrauchte Ausdrücke zu unmittelbar relevanten Bereichen wie Einkaufen und Wegbeschreibungen hinzu \cite{cefr2020}. Für die Vorbereitung einer Reise ist damit der Bereich A1 bis A2 relevant: Begrüßung, Zahlen, Bestellen, Fragen nach dem Weg.
+Welches Sprachniveau Reisende benötigen, lässt sich mit dem Gemeinsamen Europäischen Referenzrahmen für Sprachen einordnen. Er beschreibt sechs Niveaustufen von A1 bis C2. Auf der Stufe A1 kann eine Person vertraute, alltägliche Ausdrücke und einfache Sätze verstehen und verwenden, sich und andere vorstellen und auf einfache Fragen zur Person antworten; auf A2 kommen Sätze und häufig gebrauchte Ausdrücke zu unmittelbar relevanten Bereichen wie Einkaufen und Wegbeschreibungen hinzu \cite{cefr2020}. Für die Vorbereitung einer Reise ist damit der Bereich A1 bis A2 relevant: Begrüßung, Zahlen, Bestellen, Fragen nach dem Weg.
 
 \subsection{Schriftsysteme der Zielsprachen und Umschrift}
-Die drei Zielsprachen der Arbeit verwenden keine lateinische Schrift. Russisch wird in kyrillischer Schrift geschrieben, einem Alphabet mit 33 Buchstaben. Japanisch kombiniert die beiden Silbenschriften Hiragana und Katakana mit den aus dem Chinesischen übernommenen Kanji. Koreanisch verwendet Hangul, ein Alphabet, dessen Buchstaben zu Silbenblöcken zusammengesetzt werden. Für Lernende, die diese Schriften noch nicht lesen können, braucht jede Vokabel eine Umschrift in lateinische Buchstaben. Dafür gibt es je Sprache etablierte Systeme: für das Kyrillische die Transliteration nach ISO~9 \cite{iso9}, für das Japanische die modifizierte Hepburn-Umschrift, wie sie etwa die Library of Congress verwendet \cite{locjapanese}, und für das Koreanische die Revidierte Romanisierung, die das südkoreanische Nationale Institut für die koreanische Sprache festgelegt hat \cite{nikl}. Welches System der Prototyp je Sprache verwendet, legt das Datenmodell in Kapitel~5 fest.
+Die drei Zielsprachen der Arbeit verwenden keine lateinische Schrift. Russisch wird in kyrillischer Schrift geschrieben, einem Alphabet mit 33 Buchstaben. Japanisch kombiniert die beiden Silbenschriften Hiragana und Katakana mit den aus dem Chinesischen übernommenen Kanji. Koreanisch verwendet Hangul, ein Alphabet, dessen Buchstaben zu Silbenblöcken zusammengesetzt werden. Für Lernende, die diese Schriften noch nicht lesen können, braucht jede Vokabel eine Umschrift in lateinische Buchstaben. Dafür gibt es je Sprache etablierte Systeme: für das Kyrillische die Transliteration nach ISO~9 \cite{iso9}, für das Japanische die Hepburn-Umschrift, an der sich auch die Romanisierungstabelle der Library of Congress orientiert \cite{locjapanese}, und für das Koreanische die Revidierte Romanisierung, deren Regeln das südkoreanische Nationale Institut für die koreanische Sprache veröffentlicht \cite{nikl}. Der Prototyp orientiert sich an diesen drei Systemen. Die Startdaten weichen im Russischen und im Japanischen an einzelnen Stellen davon ab: Sie verzichten auf diakritische Zeichen, zum Beispiel \emph{zh} statt \emph{ž} und \emph{ou} statt \emph{ō}, und schreiben einzelne Wörter lautnah, zum Beispiel \emph{Jeda} statt \emph{Eda}. Das Datenmodell in Kapitel~5 sieht je Vokabel ein Feld für die Umschrift vor.
 
 \section{Softwarequalität und Gebrauchstauglichkeit}
 
@@ -725,55 +919,55 @@ Die Norm ISO/IEC~25010 definiert ein Qualitätsmodell für Softwareprodukte, das
     \label{fig:iso25010}
 \end{figure}
 
-Die funktionale Eignung beschreibt, ob ein Produkt Funktionen bereitstellt, die den Bedürfnissen der vorgesehenen Nutzer entsprechen, mit den Teilmerkmalen Vollständigkeit, Korrektheit und Angemessenheit. Die Zuverlässigkeit umfasst unter anderem die Verfügbarkeit, also die Fähigkeit, betriebsbereit und erreichbar zu sein, wenn das Produkt benötigt wird. Zur Sicherheit gehört die Vertraulichkeit, also dass Daten nur den dazu Berechtigten zugänglich sind; für den Mehrbenutzerbetrieb aus Abschnitt~2.1.4 heißt das, dass die Trennung der Profile ein Sicherheitsmerkmal ist, auch wenn sie ohne Passwort auskommt. Die Interaktionsfähigkeit, in der Vorgängerfassung von 2011 noch als Usability bezeichnet, fasst Teilmerkmale wie Erlernbarkeit, Bedienbarkeit und Schutz vor Benutzerfehlern zusammen \cite[Abschn.~3]{iso25010}.
+Die funktionale Eignung beschreibt, ob ein Produkt Funktionen bereitstellt, die den Bedürfnissen der vorgesehenen Nutzer entsprechen, mit den Teilmerkmalen Vollständigkeit, Korrektheit und Angemessenheit. Die Zuverlässigkeit umfasst unter anderem die Verfügbarkeit, also die Fähigkeit, betriebsbereit und erreichbar zu sein, wenn das Produkt benötigt wird. Zur Sicherheit gehört die Vertraulichkeit, also dass Daten nur den dazu Berechtigten zugänglich sind; für den Mehrbenutzerbetrieb aus Abschnitt~2.1.4 heißt das: Die Trennung der Profile gehört zum Merkmal Sicherheit. Ohne Passwort trennt sie die Daten aber nur innerhalb einer Sitzung und schützt nicht vor Personen mit Zugang zum Gerät (Abschnitt~5.4). Die Interaktionsfähigkeit, in der Vorgängerfassung von 2011 noch als Usability bezeichnet, fasst Teilmerkmale wie Erlernbarkeit, Bedienbarkeit und Schutz vor Benutzerfehlern zusammen \cite[Abschn.~3]{iso25010}.
 
 Die Norm betont, dass die Gewichtung der Merkmale vom Nutzungskontext abhängt, also von Nutzern, Zielen, Umgebung und technischem Kontext \cite[Abschn.~4.2]{iso25010}. Das Modell dient in Kapitel~3 als Grundlage der Vergleichskriterien und in Kapitel~4 zur Gliederung der nichtfunktionalen Anforderungen.
 
 \subsection{Gebrauchstauglichkeit nach ISO 9241-11}
-Die Gebrauchstauglichkeit (Usability) wird in DIN~EN~ISO~9241-11 definiert als das Ausmaß, in dem ein System durch bestimmte Benutzer in einem bestimmten Nutzungskontext genutzt werden kann, um bestimmte Ziele effektiv, effizient und zufriedenstellend zu erreichen \cite[Abschn.~3.1.1]{iso9241}. Die drei Komponenten sind dort einzeln definiert: Effektivität als Genauigkeit und Vollständigkeit, mit denen Benutzer ihre Ziele erreichen, Effizienz als Verhältnis der eingesetzten Ressourcen, etwa Zeit und Aufwand, zu den erreichten Ergebnissen, und Zufriedenstellung als Ausmaß, in dem die Reaktionen der Benutzer ihren Erfordernissen und Erwartungen entsprechen \cite[Abschn.~3.1.12 bis 3.1.14]{iso9241}. Der Nutzungskontext ist die Kombination aus Benutzern, Zielen, Aufgaben, Ressourcen und Umgebung \cite[Abschn.~3.1.15]{iso9241}. Während ISO/IEC~25010 damit Eigenschaften des Produkts beschreibt, bezieht sich die Gebrauchstauglichkeit auf die tatsächliche Nutzung und lässt sich nur mit Nutzern messen (Abschnitte~2.3.4 und 2.3.5).
+Die Gebrauchstauglichkeit (Usability) wird in DIN~EN~ISO~9241-11 definiert als \glqq Ausmaß, in dem ein System, ein Produkt oder eine Dienstleistung durch bestimmte Benutzer in einem bestimmten Nutzungskontext genutzt werden kann, um bestimmte Ziele effektiv, effizient und zufriedenstellend zu erreichen\grqq{} \cite[Abschn.~3.1.1]{iso9241}. Die drei Komponenten sind dort einzeln definiert \cite[Abschn.~3.1.12 bis 3.1.14]{iso9241}: Effektivität beschreibt, wie genau und wie vollständig die Benutzer ihre Ziele erreichen. Effizienz setzt die dafür eingesetzten Ressourcen, etwa Zeit und Aufwand, ins Verhältnis zum erreichten Ergebnis. Zufriedenstellung gibt an, wie weit die Reaktionen der Benutzer bei der Nutzung ihren Erfordernissen und Erwartungen entsprechen. Zum Nutzungskontext zählt die Norm die Benutzer, ihre Ziele und Aufgaben, die Ressourcen und die Umgebung \cite[Abschn.~3.1.15]{iso9241}. Während ISO/IEC~25010 Eigenschaften des Produkts beschreibt, bezieht sich die Gebrauchstauglichkeit auf die tatsächliche Nutzung und lässt sich nur mit Nutzern messen (Abschnitte~2.3.4 und 2.3.5).
 
 \subsection{Heuristiken nach Nielsen}
 Ergänzend zu den Normen werden die zehn Usability-Heuristiken von Nielsen herangezogen, ein Satz von Faustregeln für die Gestaltung von Benutzeroberflächen, darunter die Sichtbarkeit des Systemstatus, die Übereinstimmung zwischen System und Lebenswelt der Nutzer, Konsistenz, Fehlervermeidung und die Bevorzugung von Wiedererkennen gegenüber Erinnern. Nielsen und Molich haben die heuristische Evaluation 1990 als Verfahren vorgestellt, bei dem wenige Prüfende eine Oberfläche anhand solcher Regeln durchgehen \cite{nielsenmolich1990}; die heute verbreitete Fassung der zehn Heuristiken stammt von Nielsen \cite{nielsen1994}. Sie sind keine Norm, werden in Kapitel~5 aber als Prüfliste für den Entwurf der Oberfläche genutzt.
 
-\subsection{Usability-Test mit Testnutzern}
-Ein Usability-Test lässt Personen aus der Zielgruppe typische Aufgaben mit dem System bearbeiten, während beobachtet wird, wo sie stocken oder Fehler machen. Die Beobachtungen liefern die Effektivität (wurde die Aufgabe gelöst) und die Effizienz (wie lange hat es gedauert) im Sinne von Abschnitt~2.3.2. Nielsen und Landauer haben modelliert, wie viele Usability-Probleme mit einer gegebenen Zahl von Testpersonen gefunden werden, und daraus abgeleitet, dass bereits wenige Personen den Großteil der Probleme aufdecken, weil weitere Personen überwiegend bereits bekannte Probleme wiederholen \cite{nielsenlandauer1993}. Nielsen empfiehlt auf dieser Grundlage Tests mit etwa fünf Personen und, wenn Mittel vorhanden sind, mehrere kleine Testrunden statt einer großen \cite{nielsen2000}. Für einen studentischen Prototyp ist das ein realistischer Rahmen. Die Validierung in Kapitel~7 folgt diesem Vorgehen: Testnutzer bearbeiten vorgegebene Aufgaben, Aufgabenerfolg und benötigte Zeit werden festgehalten.
+\subsection{Usability-Test mit Testpersonen}
+Ein Usability-Test lässt Personen aus der Zielgruppe typische Aufgaben mit dem System bearbeiten, während beobachtet wird, wo sie stocken oder Fehler machen. Die Beobachtungen liefern die Effektivität (Anteil gelöster Aufgaben) und die Effizienz (benötigte Zeit) im Sinne von Abschnitt~2.3.2. Nielsen und Landauer haben modelliert, wie viele Usability-Probleme mit einer gegebenen Zahl von Testpersonen gefunden werden, und daraus abgeleitet, dass bereits wenige Personen den Großteil der Probleme aufdecken, weil weitere Personen überwiegend bereits bekannte Probleme wiederholen \cite{nielsenlandauer1993}. Nielsen empfiehlt auf dieser Grundlage Tests mit etwa fünf Personen und, wenn Mittel vorhanden sind, mehrere kleine Testrunden statt einer großen \cite{nielsen2000}. Für einen studentischen Prototyp ist das ein realistischer Rahmen. Die Validierung in Kapitel~7 folgt diesem Vorgehen: Testpersonen bearbeiten vorgegebene Aufgaben, Aufgabenerfolg und benötigte Zeit werden festgehalten.
 
 \subsection{System Usability Scale}
-Die dritte Komponente der Gebrauchstauglichkeit, die Zufriedenstellung, wird üblicherweise mit einem Fragebogen erhoben. Der System Usability Scale (SUS) von Brooke besteht aus zehn Aussagen, die abwechselnd positiv und negativ formuliert sind und auf einer fünfstufigen Skala von \glqq stimme überhaupt nicht zu\grqq{} bis \glqq stimme voll zu\grqq{} bewertet werden; die Antworten werden zu einem Wert zwischen 0 und 100 verrechnet \cite{brooke1996}. Der Fragebogen ist kurz und unabhängig von der Art des Systems, weshalb er sich für einen Vergleich mit anderen Studien eignet. Bangor, Kortum und Miller haben den SUS an einer großen Zahl von Studien ausgewertet und einen Mittelwert von rund 70 ermittelt; sie schlagen außerdem vor, die Punktwerte mit Adjektiven von \glqq schlecht\grqq{} bis \glqq exzellent\grqq{} zu beschreiben, damit ein einzelner Wert eingeordnet werden kann \cite{bangor2008}. Für den Prototyp liefert das in Kapitel~7 einen Wert, der sich mit diesen Daten vergleichen lässt.
+Die dritte Komponente der Gebrauchstauglichkeit, die Zufriedenstellung, wird üblicherweise mit einem Fragebogen erhoben. Der System Usability Scale (SUS) von Brooke besteht aus zehn Aussagen, die abwechselnd positiv und negativ formuliert sind und auf einer fünfstufigen Skala von \glqq stimme überhaupt nicht zu\grqq{} bis \glqq stimme voll zu\grqq{} bewertet werden; die Antworten werden zu einem Wert zwischen 0 und 100 verrechnet \cite{brooke1996}. Der Fragebogen ist kurz und unabhängig von der Art des Systems, weshalb er sich für einen Vergleich mit anderen Studien eignet. Bangor, Kortum und Miller haben SUS-Daten aus knapp zehn Jahren ausgewertet \cite{bangor2008}; nach ihren eigenen Angaben umfasst diese Auswertung 2324 Fragebögen aus 206 Usability-Tests \cite[S.~115]{bangor2009}. Für die später auf knapp 3500 Fragebögen aus 273 Studien gewachsene Datenbasis nennen sie einen Mittelwert von rund 70 \cite[S.~116--117]{bangor2009}. Damit ein einzelner Wert eingeordnet werden kann, haben sie den SUS um eine elfte Frage mit einer siebenstufigen Adjektivskala ergänzt, die von \glqq Worst Imaginable\grqq{} bis \glqq Best Imaginable\grqq{} reicht \cite[S.~117]{bangor2009}. Die Stufen \glqq Good\grqq{} und \glqq Excellent\grqq{} entsprechen dort mittleren SUS-Werten von 71,4 und 85,5 \cite[S.~118]{bangor2009}. Für den Prototyp liefert der SUS in Kapitel~7 einen Wert, der sich mit diesen Daten vergleichen lässt.
 
-\section{Anforderungsermittlung}
+\section{Anforderungsermittlung und Modellierung}
 
 \subsection{Requirements Engineering und Anforderungsarten}
 Das Requirements Engineering umfasst nach Herrmann das Ermitteln, das Dokumentieren, das Prüfen und Abstimmen sowie das Verwalten von Anforderungen \cite[Abschn.~1.3]{herrmann2022}. Bei den Anforderungen an das Produkt werden funktionale Anforderungen, die festlegen, was das System tun soll, von nichtfunktionalen Anforderungen unterschieden, die das Wie beschreiben, etwa wie schnell oder wie sicher; die nichtfunktionalen Anforderungen gliedern sich weiter in Qualitätsanforderungen und Randbedingungen \cite[Abschn.~5.4]{herrmann2022}. Für die Qualitätsanforderungen empfiehlt Herrmann, die Qualitätsmerkmale der ISO/IEC~25010 aus Abschnitt~2.3.1 als Ausgangspunkt zu nehmen und sich auf die kritischen zu beschränken \cite[Abschn.~5.7.4]{herrmann2022}; so wird in Kapitel~4 verfahren.
 
 \subsection{Online-Fragebogen und Likert-Skala}
-Als Erhebungstechnik kommt in dieser Arbeit eine quantitative Online-Befragung mit geschlossenen Fragen zum Einsatz. Geschlossene Fragen geben die Antwortmöglichkeiten vor und lassen sich dadurch direkt auszählen und vergleichen; offene Fragen liefern dagegen Begründungen und Wünsche in den Worten der Befragten und ergänzen die Zahlen. Für die Bewertung einzelner Funktionen wird eine fünfstufige Skala verwendet, die auf Likert zurückgeht: Befragte stufen ihre Zustimmung zu einer Aussage oder, wie hier, die Wichtigkeit eines Merkmals auf einer symmetrischen Skala mit neutraler Mitte ein \cite{likert1932}. Die Stufen sind geordnet, aber nicht notwendig gleich weit voneinander entfernt; Mittelwerte über solche Skalen sind deshalb eine Vereinfachung, die für eine Rangfolge ausreicht. Der SUS aus Abschnitt~2.3.5 verwendet dieselbe Skalenform.
+Als Erhebungstechnik kommt in dieser Arbeit eine quantitative Online-Befragung mit geschlossenen Fragen zum Einsatz. Geschlossene Fragen geben die Antwortmöglichkeiten vor und lassen sich dadurch direkt auszählen und vergleichen; offene Fragen liefern dagegen Begründungen und Wünsche in den Worten der Befragten und ergänzen die Zahlen. Für die Bewertung einzelner Funktionen wird eine fünfstufige Skala verwendet, die auf Likert zurückgeht: Befragte stufen ihre Zustimmung zu einer Aussage oder, wie hier, die Wichtigkeit eines Merkmals auf einer symmetrischen Skala mit neutraler Mitte ein \cite{likert1932}. Die Stufen sind geordnet. Ob die Abstände zwischen ihnen gleich groß sind, liegt jedoch in der Wahrnehmung der Befragten; solche Antworten gelten allgemein als ordinal \cite{bishop2015}. Ob ordinale Daten dieser Art mit parametrischen Verfahren ausgewertet werden dürfen, zu denen der Mittelwert gehört, ist in der Fachliteratur seit Jahrzehnten umstritten \cite[S.~1]{mircioiu2017}. Bishop und Herron halten es für nicht vertretbar, eine einzelne Frage als intervallskalierte Messung zu behandeln \cite{bishop2015}. Mircioiu und Atkinson fanden dagegen bei einer Wichtigkeitsbewertung auf einer vierstufigen Skala in einer Gruppe von 183 Befragten, dass Mediane und Mittelwerte dieselben Merkmale als höher und dieselben als niedriger bewertet ausweisen \cite[S.~5]{mircioiu2017}; als mögliche Erklärung nennen sie die großen Fallzahlen und die ähnlichen Verteilungen \cite[S.~10]{mircioiu2017}. Kapitel~4 verwendet Mittelwerte deshalb nur als Vereinfachung, um die Funktionen grob zu ordnen, und deutet kleine Unterschiede bei zwölf Befragten nicht. Der SUS aus Abschnitt~2.3.5 verwendet dieselbe Skalenform.
 
 \subsection{Stichprobe}
-Die Teilnehmenden einer Befragung können selten zufällig aus der Zielgruppe gezogen werden. Werden stattdessen Personen einbezogen, die gerade zur Verfügung stehen oder leicht zugänglich sind, etwa über persönliche Kontakte oder eine öffentliche Online-Umfrage, spricht man von einer Gelegenheitsstichprobe. Das Schneeballverfahren geht einen Schritt weiter: Teilnehmende werden gebeten, die Befragung in ihren eigenen Netzwerken weiterzugeben. Beide Verfahren sind nach Döring und Bortz nicht-probabilistisch und können keine Repräsentativität beanspruchen; Rückschlüsse sind nur auf die Gesamtheit möglich, aus der die Stichprobe tatsächlich stammt \cite[Abschn.~9.3.1]{doering2016}. Die Umfrage in Kapitel~4 beschreibt deshalb nur den befragten Personenkreis.
+Die Teilnehmenden einer Befragung können selten zufällig aus der Zielgruppe gezogen werden. Werden stattdessen Personen einbezogen, die gerade zur Verfügung stehen oder leicht zugänglich sind, etwa über persönliche Kontakte oder eine öffentliche Online-Umfrage, liegt eine Gelegenheitsstichprobe vor. Das Schneeballverfahren geht einen Schritt weiter: Teilnehmende werden gebeten, die Befragung in ihren eigenen Netzwerken weiterzugeben. Beide Verfahren sind nach Döring und Bortz nicht-probabilistisch und können keine Repräsentativität beanspruchen; Rückschlüsse sind nur auf die Gesamtheit möglich, aus der die Stichprobe tatsächlich stammt \cite[Abschn.~9.3.1]{doering2016}. Die Umfrage in Kapitel~4 beschreibt deshalb nur den befragten Personenkreis.
 
 \subsection{Priorisierung mit MoSCoW}
-Zur Priorisierung der ermittelten Anforderungen dient die MoSCoW-Methode aus dem agilen Vorgehensmodell DSDM. Sie ordnet jede Anforderung einer von vier Klassen zu: Must Have (ohne diese Anforderung ist die Lösung nicht einsetzbar), Should Have (wichtig, aber mit Umweg verzichtbar), Could Have (wünschenswert, wird bei Zeitnot als erstes gestrichen) und Won't Have this time (für diesen Zeitraum bewusst ausgeschlossen) \cite{agilebusiness}. DSDM setzt Zeit und Kosten eines Projekts fest und verhandelt stattdessen den Funktionsumfang; die Could-Klasse bildet dabei den Puffer. Das passt zu einem Prototyp mit festem Abgabetermin, weil die Methode den verbindlichen Kern von den Erweiterungen trennt und mit der Won't-Klasse auch festhält, was nicht gebaut wird.
+Zur Priorisierung der ermittelten Anforderungen dient die MoSCoW-Methode aus dem agilen Vorgehensmodell Dynamic Systems Development Method (DSDM). Sie ordnet jede Anforderung einer von vier Klassen zu: Must Have (ohne diese Anforderung ist die Lösung nicht einsetzbar), Should Have (wichtig, aber mit Umweg verzichtbar), Could Have (wünschenswert, wird bei Zeitnot als Erstes gestrichen) und Won't Have this time (für diesen Zeitraum bewusst ausgeschlossen) \cite{agilebusiness}. DSDM setzt Zeit und Kosten eines Projekts fest und verhandelt stattdessen den Funktionsumfang; die Could-Klasse bildet dabei den Puffer. Das passt zu einem Prototyp mit festem Abgabetermin, weil die Methode den verbindlichen Kern von den Erweiterungen trennt und mit der Won't-Klasse auch festhält, was nicht umgesetzt wird.
 
 \subsection{Use Cases und das Anwendungsfalldiagramm}
 Ein Use Case (Anwendungsfall) beschreibt nach der UML-Spezifikation der Object Management Group eine Menge von Aktionen, die ein System für einen Akteur ausführt und die zu einem für diesen Akteur beobachtbaren Ergebnis führen; ein Akteur ist eine Rolle, die eine Person oder ein anderes System gegenüber dem betrachteten System einnimmt \cite{omguml}. Das Anwendungsfalldiagramm stellt Akteure als Strichmännchen, Anwendungsfälle als Ellipsen und die Beteiligung als Verbindungslinien dar. Es zeigt, welche Funktionen ein System nach außen anbietet; den internen Ablauf lässt es offen. Für die Details eines Anwendungsfalls wird deshalb zusätzlich eine textuelle Beschreibung mit Vorbedingung, Ablauf und Nachbedingung verwendet.
 
 \subsection{Entity-Relationship-Modell}
-Das Entity-Relationship-Modell geht auf Chen zurück und beschreibt einen Ausschnitt der Realität durch Entitätstypen, ihre Attribute und die Beziehungen zwischen ihnen \cite{chen1976}. Eine Entität ist ein unterscheidbares Ding wie eine Reise; ihre Attribute sind Eigenschaften wie Ziel und Zeitraum. Beziehungen verbinden Entitäten, zum Beispiel eine Reise mit dem Benutzer, der sie angelegt hat, und tragen Kardinalitäten, die angeben, wie viele Entitäten auf jeder Seite beteiligt sein können (ein Benutzer, beliebig viele Reisen). Für die grafische Darstellung haben sich mehrere Notationen etabliert; in dieser Arbeit wird die Krähenfußnotation verwendet, bei der die Kardinalität am Linienende durch eine Gabel für \glqq viele\grqq{} und einen Querstrich für \glqq eins\grqq{} dargestellt wird. Das ER-Modell ist die Vorstufe des relationalen Datenbankschemas: Jeder Entitätstyp wird eine Tabelle mit den Attributen als Spalten, Beziehungen landen als Fremdschlüssel. Das Datenmodell des Prototyps wird in Kapitel~5 in dieser Form entworfen und in Kapitel~6 in Tabellen überführt.
+Das Entity-Relationship-Modell geht auf Chen zurück und beschreibt einen Ausschnitt der Realität durch Entitätstypen, ihre Attribute und die Beziehungen zwischen ihnen \cite{chen1976}. Eine Entität ist ein eindeutig unterscheidbares Objekt, etwa eine Reise; ihre Attribute sind Eigenschaften wie Ziel und Zeitraum. Beziehungen verbinden Entitäten, zum Beispiel eine Reise mit dem Benutzer, der sie angelegt hat, und tragen Kardinalitäten, die angeben, wie viele Entitäten auf jeder Seite beteiligt sein können (ein Benutzer, beliebig viele Reisen). Für die grafische Darstellung haben sich mehrere Notationen etabliert; in dieser Arbeit wird die Krähenfußnotation verwendet. Entitätstypen erscheinen darin als Rechtecke, Beziehungen als Linien zwischen ihnen. Die Kardinalität steht am Linienende: Direkt am Entitätstyp zeigt eine Gabel für \glqq viele\grqq{} oder ein Querstrich für \glqq eins\grqq{} die Höchstzahl an. Das zweite, weiter vom Entitätstyp entfernte Symbol gibt die Mindestzahl an, ein Kreis für \glqq null\grqq{} oder ein weiterer Querstrich für \glqq eins\grqq{} \cite[Abschn.~2.4.1]{painterwakefield2023}. Aus dem ER-Modell wird das relationale Datenbankschema abgeleitet: Jeder Entitätstyp wird eine Tabelle, seine Attribute werden in der Regel zu Spalten. Eine 1:n-Beziehung lässt sich als Fremdschlüssel in der Tabelle der n-Seite ablegen, eine n:m-Beziehung wird herkömmlich über eine eigene Zwischentabelle abgebildet \cite[Abschn.~2.3.1 und 2.3.2]{painterwakefield2023}. Das Datenmodell des Prototyps wird in Kapitel~5 in Krähenfußnotation entworfen und in Kapitel~6 in Tabellen überführt.
 
 \section{Webanwendungen}
 
 \subsection{Client-Server-Architektur und HTTP}
-Eine Webanwendung besteht aus einem Server, der die Anwendungslogik ausführt und Daten speichert, und einem Client, in der Regel ein Browser, der Seiten vom Server anfordert und darstellt. Die Kommunikation läuft über das Hypertext Transfer Protocol (HTTP): Der Client sendet eine Anfrage mit einer Methode und einem Ziel, der Server antwortet mit einem Statuscode und einem Inhalt. Die Methode GET fordert eine Ressource an, POST übermittelt Daten, etwa ein ausgefülltes Formular \cite{rfc9110}. HTTP ist zustandslos: Jede Anfrage wird für sich behandelt, der Server weiß von sich aus nicht, ob zwei Anfragen von derselben Person stammen. Für eine Anwendung mit Benutzerprofilen ist das eine Lücke, die Abschnitt~2.5.3 schließt.
+Eine Webanwendung besteht aus einem Server, der die Anwendungslogik ausführt und Daten speichert, und einem Client, in der Regel ein Browser, der Seiten vom Server anfordert und darstellt. Die Kommunikation läuft über das Hypertext Transfer Protocol (HTTP): Der Client sendet eine Anfrage mit einer Methode und einem Ziel, der Server antwortet mit einem Statuscode und einem Inhalt. Die Methode GET fordert eine Ressource an, POST übermittelt Daten, etwa ein ausgefülltes Formular \cite{rfc9110}. HTTP ist zustandslos: Jede Anfrage wird für sich behandelt, der Server kann ohne Zusatzinformation nicht erkennen, ob zwei Anfragen von derselben Person stammen. Für eine Anwendung mit Benutzerprofilen ist das eine Lücke, die Abschnitt~2.5.3 schließt.
 
 \subsection{Model-View-Controller und serverseitiges Rendering}
-Das Model-View-Controller-Muster (MVC) trennt eine Anwendung in drei Teile: das Modell hält die Daten und die Logik, die View stellt sie dar, der Controller nimmt Eingaben entgegen und vermittelt zwischen beiden. Spring Web MVC setzt dieses Muster für Webanwendungen um: Ein zentraler Dispatcher nimmt jede HTTP-Anfrage entgegen, leitet sie an den zuständigen Controller weiter, dieser füllt ein Modell mit Daten und benennt eine View, und eine Template-Engine erzeugt daraus die HTML-Antwort \cite{springmvc}. Weil die fertige Seite auf dem Server entsteht, spricht man von serverseitigem Rendering. Der Browser erhält vollständiges HTML und benötigt keine eigene Anwendungslogik. Die Alternative, bei der der Browser nur Rohdaten erhält und die Seite selbst mit JavaScript aufbaut, verlagert Logik auf das Endgerät (dazu Abschnitt~2.5.5).
+Das Model-View-Controller-Muster (MVC) trennt eine Anwendung in drei Teile: Das Modell hält die Daten und die Logik, die View stellt sie dar, der Controller nimmt Eingaben entgegen und vermittelt zwischen beiden. Spring Web MVC setzt dieses Muster für Webanwendungen um: Ein zentraler Dispatcher nimmt jede HTTP-Anfrage entgegen, leitet sie an den zuständigen Controller weiter, dieser füllt ein Modell mit Daten und benennt eine View, und eine Template-Engine erzeugt daraus die HTML-Antwort \cite{springmvc}. Weil die fertige Seite auf dem Server entsteht, heißt dieses Vorgehen serverseitiges Rendering. Der Browser erhält vollständiges HTML und benötigt keine eigene Anwendungslogik. Die Alternative, bei der der Browser nur Rohdaten erhält und die Seite selbst mit JavaScript aufbaut, verlagert Logik auf das Endgerät (dazu Abschnitt~2.5.5).
 
 \subsection{Sitzungen und Cookies}
-Um über mehrere zustandslose HTTP-Anfragen hinweg zu erkennen, dass sie von derselben Person stammen, verwendet der Server Sitzungen. Beim ersten Kontakt legt er eine Sitzung mit einer zufälligen Kennung an und schickt diese Kennung als Cookie an den Browser; der Browser sendet das Cookie bei jeder weiteren Anfrage an denselben Server mit, und der Server ordnet die Anfrage der Sitzung zu. Das Cookie-Verfahren ist in RFC~6265 beschrieben, einschließlich der Regeln, wann ein Browser ein Cookie speichert und mitsendet \cite{rfc6265}. In der Sitzung kann der Server beliebige Daten ablegen, etwa das gewählte Benutzerprofil. Damit wird der passwortlose Mehrbenutzerbetrieb aus Abschnitt~2.1.4 technisch möglich: Die Profilwahl wird in der Sitzung gespeichert, und jede folgende Anfrage wird diesem Profil zugeordnet. Die Sitzungskennung ist dabei das einzige Geheimnis; sie sollte ausschließlich im Cookie und nicht in der Adresszeile übertragen werden, weil Adressen in Verläufen und Protokollen landen.
+Um über mehrere zustandslose HTTP-Anfragen hinweg zu erkennen, dass sie von derselben Person stammen, verwendet der Server Sitzungen. Beim ersten Kontakt legt er eine Sitzung mit einer zufälligen Kennung an und schickt diese Kennung als Cookie an den Browser; der Browser sendet das Cookie bei jeder weiteren Anfrage an denselben Server mit, und der Server ordnet die Anfrage der Sitzung zu. Das Cookie-Verfahren ist in RFC~6265 beschrieben, einschließlich der Regeln, wann ein Browser ein Cookie speichert und mitsendet \cite{rfc6265}. In der Sitzung kann der Server beliebige Daten ablegen, etwa das gewählte Benutzerprofil. Damit wird der passwortlose Mehrbenutzerbetrieb aus Abschnitt~2.1.4 technisch möglich: Die Profilwahl wird in der Sitzung gespeichert, und jede folgende Anfrage wird diesem Profil zugeordnet. Die Sitzungskennung ist dabei das einzige Geheimnis. Sie gehört ausschließlich in das Cookie und nicht in die Adresszeile, weil Adressen in Browserverläufen und Protokolldateien gespeichert werden.
 
 \subsection{Schichtenarchitektur}
-Innerhalb des Servers hat sich eine Trennung in Schichten bewährt, die über das MVC-Muster hinausgeht: Controller nehmen Anfragen entgegen und geben Antworten zurück, Services enthalten die Geschäftslogik, Repositories kapseln den Zugriff auf die Datenbank. Spring unterstützt diese Trennung mit den Stereotyp-Annotationen \texttt{@Controller}, \texttt{@Service} und \texttt{@Repository}, die eine Klasse als Bestandteil der jeweiligen Schicht kennzeichnen und von Spring verwaltet werden \cite{springstereotypes}. Abbildung~\ref{fig:schichten} zeigt den Weg einer Anfrage durch diese Schichten. Der Nutzen liegt in der Austauschbarkeit und Testbarkeit: Die Geschäftslogik in einem Service lässt sich ohne Browser und ohne Datenbank prüfen, und die Oberfläche kann geändert werden, ohne die Logik anzufassen. Für diese Arbeit ist die Trennung auch organisatorisch wichtig, weil die beiden Verfasser unterschiedliche Schichten verantworten (siehe die Übersicht der Verantwortlichkeiten am Anfang der Arbeit).
+Innerhalb des Servers ist eine Trennung in Schichten üblich, die über das MVC-Muster hinausgeht: Controller nehmen Anfragen entgegen und geben Antworten zurück, Services enthalten die Geschäftslogik, Repositories kapseln den Zugriff auf die Datenbank. Spring unterstützt diese Trennung mit den Stereotyp-Annotationen \texttt{@Controller}, \texttt{@Service} und \texttt{@Repository}, die eine Klasse als Bestandteil der jeweiligen Schicht kennzeichnen; so gekennzeichnete Klassen werden von Spring verwaltet \cite{springstereotypes}. Abbildung~\ref{fig:schichten} zeigt den Weg einer Anfrage durch diese Schichten. Der Nutzen liegt in der Austauschbarkeit und Testbarkeit: Die Geschäftslogik in einem Service lässt sich ohne Browser und ohne Datenbank prüfen, und die Oberfläche kann geändert werden, ohne die Logik zu ändern. Für diese Arbeit ist die Trennung auch organisatorisch wichtig, weil die beiden Verfasser unterschiedliche Schichten verantworten (siehe die Übersicht der Verantwortlichkeiten am Anfang der Arbeit).
 
 \begin{figure}[!htb]
     \centering
@@ -821,16 +1015,16 @@ Fällt die Verbindung zwischen Browser und Server aus, ist eine klassische Weban
         \node[font=\footnotesize, below=0.15cm of pi] {kein Internet nötig};
         \draw[dotted] (0,2.6) -- (0,-2.9);
     \end{tikzpicture}
-    \caption{Zwei Wege zur Offlinefähigkeit: Logik und Daten im Browser (links) oder ein eigener Server im lokalen Netz (rechts); eigene Darstellung}
+    \caption{Zwei Wege zur Offlinefähigkeit, links Logik und Daten im Browser, rechts ein eigener Server im lokalen Netz (eigene Darstellung)}
     \label{fig:offline}
 \end{figure}
 
-Progressive Web Apps (PWA) verlagern Logik und Daten in den Browser: Ein Service Worker, ein Skript im Hintergrund des Browsers, fängt Anfragen ab, liefert zuvor zwischengespeicherte Seiten und Daten auch ohne Netzverbindung aus und gleicht Änderungen bei der nächsten Verbindung mit dem Server ab; Ater beschreibt ihn als Stellvertreter zwischen Seite und Netz, der jede Anfrage abfangen, verändern oder selbst beantworten kann \cite[Kap.~2]{ater2017, mdnpwa}. Die Anwendungslogik muss dafür in JavaScript im Browser laufen, der Offline-Stand gilt nur für das jeweilige Gerät, und die Daten liegen weiterhin beim Anbieter. Hinzu kommt eine Einschränkung, die für ein Heimnetz ins Gewicht fällt: Ein Service Worker darf nur auf Seiten registriert werden, die über HTTPS ausgeliefert werden, mit Ausnahme von localhost \cite[Kap.~2]{ater2017}. Ein Server im WLAN ohne gültiges Zertifikat kann diesen Weg also nicht nutzen. Nach demselben Muster wie PWAs arbeiten auch die nativen Apps aus Kapitel~3.
+Progressive Web Apps (PWA) verlagern Logik und Daten in den Browser: Ein Service Worker, ein Skript im Hintergrund des Browsers, fängt Anfragen ab, liefert zuvor zwischengespeicherte Seiten und Daten auch ohne Netzverbindung aus und gleicht Änderungen bei der nächsten Verbindung mit dem Server ab; Ater beschreibt ihn als Stellvertreter zwischen Seite und Netz, der jede Anfrage abfangen, verändern oder selbst beantworten kann \cites[Kap.~2]{ater2017}{mdnpwa}. Die Anwendungslogik muss dafür in JavaScript im Browser laufen, der Offline-Stand gilt nur für das jeweilige Gerät, und die Daten liegen weiterhin beim Anbieter. Hinzu kommt eine Einschränkung, die für ein Heimnetz ins Gewicht fällt: Ein Service Worker darf nur auf Seiten registriert werden, die über HTTPS ausgeliefert werden, mit Ausnahme von localhost \cites[Kap.~2]{ater2017}[Abschn.~6.1]{w3cserviceworkers}. Ein Server im WLAN ohne gültiges Zertifikat kann diesen Weg also nicht nutzen. Vergleichbar arbeiten die nativen Apps aus Kapitel~3, soweit sie laut Hersteller Inhalte für die Offline-Nutzung auf das Endgerät laden (Abschnitte~3.2 und 3.3).
 
-Der Weg dieser Arbeit lässt die Architektur aus Abschnitt~2.5.1 unverändert und stellt stattdessen den Server in das lokale Netz der Nutzer. Die Anwendung läuft auf dem Raspberry Pi, alle Geräte im selben WLAN erreichen sie im Browser, und die Daten bleiben auf dem Pi. Mehrere Benutzer teilen sich dieselbe Anwendung und denselben Datenbestand; serverseitiges Rendering reicht aus, weil der Browser nichts selbst berechnen muss. Erreichbar ist die Anwendung allerdings nur, wo der Pi erreichbar ist: zu Hause bei der Reisevorbereitung ohne Einschränkung, unterwegs nur mit mitgeführtem Pi und einem lokalen Netz wie dem Hotspot eines Smartphones. Ausschlaggebend für diese Wahl waren die Datenhoheit der Nutzer, die gemeinsame Nutzung durch mehrere Profile und der einfache Client, der sich mit dem Stapel aus Abschnitt~2.6 umsetzen lässt. Die Einschränkung der Erreichbarkeit wird in Kapitel~8 kritisch reflektiert.
+Der Weg dieser Arbeit lässt die Architektur aus Abschnitt~2.5.1 unverändert und stellt stattdessen den Server in das lokale Netz der Nutzer. Die Anwendung läuft auf dem Raspberry Pi, alle Geräte im selben WLAN erreichen sie im Browser, und die Daten bleiben auf dem Pi. Mehrere Nutzer teilen sich dieselbe Anwendung und dieselbe Datenbank; ihre Daten bleiben über Profile getrennt (Abschnitt~2.1.4). Serverseitiges Rendering reicht aus, weil der Browser nichts selbst berechnen muss. Erreichbar ist die Anwendung allerdings nur, wo der Pi erreichbar ist: zu Hause bei der Reisevorbereitung ohne Einschränkung, unterwegs nur mit mitgeführtem Pi und einem lokalen Netz wie dem Hotspot eines Smartphones. Ausschlaggebend für diese Wahl waren die Datenhoheit der Nutzer, die gemeinsame Nutzung durch mehrere Profile und der einfache Client, der sich mit den Technologien aus Abschnitt~2.6 umsetzen lässt. Die Einschränkung der Erreichbarkeit wird in Kapitel~8 kritisch reflektiert.
 
 \subsection{Erreichbarkeit im lokalen Netz}
-Ein Server im Heimnetz hat eine IP-Adresse, die der Router vergibt und die sich ändern kann. Nutzer sollen diese Adresse nicht kennen müssen. Multicast DNS (mDNS) löst das Problem ohne zentralen Nameserver: Geräte im selben Netz beantworten Namensanfragen für die Endung \texttt{.local} selbst, indem sie auf eine Multicast-Anfrage mit ihrer aktuellen Adresse antworten \cite{rfc6762}. Raspberry Pi OS unterstützt das ab Werk; der Pi ist im Netz unter seinem Hostnamen mit der Endung \texttt{.local} erreichbar, etwa \texttt{raspberrypi.local} \cite{piremote}. Im Browser genügt dann dieser Name; die Einrichtung gehört zu Kapitel~6.
+Ein Server im Heimnetz hat eine IP-Adresse, die der Router vergibt und die sich ändern kann. Nutzer sollen diese Adresse nicht kennen müssen. Multicast DNS (mDNS) löst das Problem ohne zentralen Nameserver: Geräte im selben Netz beantworten Namensanfragen für die Endung \texttt{.local} selbst, indem sie auf eine Multicast-Anfrage mit ihrer aktuellen Adresse antworten \cite{rfc6762}. Raspberry Pi OS unterstützt das standardmäßig; der Pi ist im Netz unter seinem Hostnamen mit der Endung \texttt{.local} erreichbar, etwa \texttt{raspberrypi.local} \cite{piremote}. Im Browser genügt dann dieser Name; die Einrichtung gehört zu Kapitel~6.
 
 \section{Verwendete Technologien}
 
@@ -838,22 +1032,22 @@ Ein Server im Heimnetz hat eine IP-Adresse, die der Router vergibt und die sich 
 Java ist eine objektorientierte, plattformunabhängige Programmiersprache: Der Compiler erzeugt Bytecode, der von der Java Virtual Machine auf jedem unterstützten System ausgeführt wird, auch auf der ARM-Architektur des Raspberry Pi. Verwendet wird Java~21, eine Version mit Langzeitunterstützung, die im September 2023 im OpenJDK-Projekt veröffentlicht wurde \cite{openjdk21}.
 
 \subsection{Spring Boot}
-Spring Boot ist ein Framework auf Basis des Spring Frameworks, das eine Webanwendung samt eingebettetem Webserver als einzelne ausführbare Datei verpackt und durch Voreinstellungen den Konfigurationsaufwand gering hält \cite{springboot}. Es bringt Spring Web MVC für das Muster aus Abschnitt~2.5.2, die Stereotypen aus Abschnitt~2.5.4 und die Sitzungsverwaltung aus Abschnitt~2.5.3 mit. Auf dem Raspberry Pi genügt damit eine Java-Installation und eine Datei, um die Anwendung zu starten; ein separater Webserver ist nicht nötig.
+Spring Boot ist ein Framework auf Basis des Spring Frameworks, das eine Webanwendung samt eingebettetem Webserver als einzelne ausführbare Datei verpackt und durch Voreinstellungen den Konfigurationsaufwand gering hält \cite{springboot}. Es bringt Spring Web MVC für das Muster aus Abschnitt~2.5.2, die Stereotypen aus Abschnitt~2.5.4 und die Sitzungsverwaltung aus Abschnitt~2.5.3 mit. Auf dem Raspberry Pi genügen damit eine Java-Installation und eine Datei, um die Anwendung zu starten; ein separater Webserver ist nicht nötig.
 
 \subsection{Thymeleaf}
-Thymeleaf ist eine Template-Engine für serverseitiges Rendering: HTML-Vorlagen enthalten Platzhalter und Anweisungen in eigenen Attributen, die auf dem Server mit den Daten aus dem Modell gefüllt werden, sodass der Browser fertige Seiten erhält \cite{thymeleaf}. Die Vorlagen bleiben gültiges HTML und lassen sich auch ohne Server im Browser öffnen, was die Abstimmung zwischen Oberfläche und Logik erleichtert. Spring Boot bindet Thymeleaf als Standard-View-Technologie ein.
+Thymeleaf ist eine Template-Engine für serverseitiges Rendering: HTML-Vorlagen enthalten Platzhalter und Anweisungen in eigenen Attributen, die auf dem Server mit den Daten aus dem Modell gefüllt werden, sodass der Browser fertige Seiten erhält \cite{thymeleaf}. Die Vorlagen bleiben gültiges HTML und lassen sich auch ohne Server im Browser öffnen, was die Abstimmung zwischen Oberfläche und Logik erleichtert. Spring Boot bringt für Thymeleaf eine Autokonfiguration mit: Mit dem zugehörigen Starter werden die Vorlagen ohne weitere Einstellung gefunden und verarbeitet \cite{springboot}.
 
 \subsection{Bootstrap und WebJars}
 Bootstrap ist eine Sammlung von CSS-Klassen und JavaScript-Komponenten für responsive Oberflächen, die sich an die Bildschirmbreite anpassen \cite{bootstrapdocs}. Üblicherweise werden Bootstrap und seine Icons von einem Content Delivery Network im Internet geladen. Für einen Offline-Betrieb scheidet das aus. WebJars verpacken Web-Bibliotheken als Java-Archive, die über Maven wie jede andere Abhängigkeit in die Anwendung eingebunden und von dort ausgeliefert werden \cite{webjars}. Bootstrap und die Bootstrap Icons liegen so in der ausführbaren Datei und stehen ohne Internetverbindung zur Verfügung.
 
 \subsection{H2 und Jakarta Persistence}
-H2 ist eine relationale Datenbank, die in Java geschrieben ist und im eingebetteten Modus innerhalb der Anwendung läuft; ihre Daten legt sie in einer lokalen Datei ab \cite{h2db}. Ein eigener Datenbankserver entfällt, was auf dem Raspberry Pi Ressourcen spart und die Installation vereinfacht. Der Zugriff aus Java erfolgt über Jakarta Persistence, eine Spezifikation für die objekt-relationale Abbildung: Java-Klassen werden mit Annotationen als Entitäten gekennzeichnet, ihre Felder werden auf Tabellenspalten und ihre Verweise auf Fremdschlüssel abgebildet \cite{jakartapersistence}. Hibernate ist die Implementierung dieser Spezifikation, die Spring Boot standardmäßig verwendet; sie erzeugt aus den Entitätsklassen das Tabellenschema und übersetzt Objektzugriffe in SQL \cite{hibernate}. Die Entitäten entsprechen damit direkt dem ER-Modell aus Abschnitt~2.4.6.
+H2 ist eine relationale Datenbank, die in Java geschrieben ist und im eingebetteten Modus innerhalb der Anwendung läuft; ihre Daten legt sie in einer lokalen Datei ab \cite{h2db}. Ein eigener Datenbankserver entfällt, was auf dem Raspberry Pi Ressourcen spart und die Installation vereinfacht. Der Zugriff aus Java erfolgt über Jakarta Persistence, eine Spezifikation für die objekt-relationale Abbildung: Java-Klassen werden mit Annotationen als Entitäten gekennzeichnet, ihre Felder werden auf Tabellenspalten und ihre Verweise auf Fremdschlüssel abgebildet \cite{jakartapersistence}. Hibernate ist die Implementierung dieser Spezifikation, die Spring Boot standardmäßig verwendet; sie erzeugt aus den Entitätsklassen das Tabellenschema und übersetzt Objektzugriffe in SQL \cite{hibernate, springboot}. Die Entitäten entsprechen damit direkt dem ER-Modell aus Abschnitt~2.4.6.
 
 \subsection{Raspberry Pi 5 und Raspberry Pi OS}
-Der Raspberry Pi~5 ist ein Einplatinencomputer mit einem 64-Bit-Vierkernprozessor (Arm Cortex-A76, 2,4~GHz), wahlweise 1 bis 16~GB Arbeitsspeicher, Gigabit-Ethernet und WLAN nach 802.11ac \cite{raspberrypi5}. Für diese Arbeit wird die Variante mit 4~GB eingesetzt. Als Betriebssystem dient Raspberry Pi OS, eine Debian-basierte Linux-Distribution, die ohne grafische Oberfläche betrieben und über das Netzwerk verwaltet werden kann \cite{piremote}. Der Pi übernimmt im Prototyp die Rolle des lokalen Servers aus Abschnitt~2.5.5.
+Der Raspberry Pi~5 ist ein Einplatinencomputer mit einem 64-Bit-Vierkernprozessor (Arm Cortex-A76, 2,4~GHz), wahlweise 1 bis 16~GB Arbeitsspeicher, Gigabit-Ethernet und WLAN nach 802.11ac \cite{raspberrypi5}. Für diese Arbeit wird die Variante mit 4~GB eingesetzt. Als Betriebssystem dient Raspberry Pi OS, eine Debian-basierte Linux-Distribution, die ohne grafische Oberfläche betrieben und über das Netzwerk verwaltet werden kann \cite{pios, piremote}. Der Pi übernimmt im Prototyp die Rolle des lokalen Servers aus Abschnitt~2.5.5.
 
 \subsection{Maven und Git}
-Maven löst die Abhängigkeiten des Projekts auf, kompiliert, testet und erzeugt die ausführbare Datei; die Versionen aller Abhängigkeiten stehen in einer zentralen Projektdatei, sodass der Build überall dasselbe Ergebnis liefert \cite{maven}. Git verwaltet die Versionen von Code und Dokumentation in einem gemeinsamen Repository der beiden Verfasser \cite{git}.
+Maven löst die Abhängigkeiten des Projekts auf, kompiliert, testet und erzeugt die ausführbare Datei; die Versionen der Abhängigkeiten sind über die Projektdatei und die übergeordnete Projektdatei von Spring Boot festgelegt, sodass der Build auf jedem Rechner dieselben Versionen verwendet \cite{maven, springboot}. Git verwaltet die Versionen von Code und Dokumentation in einem gemeinsamen Repository der beiden Verfasser \cite{git}.
 
 Kapitel~3 untersucht auf dieser Grundlage, welche vergleichbaren Systeme es am Markt gibt und welche Lücke sie offenlassen.
 
@@ -862,12 +1056,12 @@ Kapitel~3 untersucht auf dieser Grundlage, welche vergleichbaren Systeme es am M
 Dieses Kapitel bearbeitet die Aufgaben 1.1 bis 1.3: Es stellt vergleichbare Systeme vor, bewertet sie anhand von Kriterien, die aus dem Qualitätsmodell in Abschnitt~2.3.1 abgeleitet sind, und bestimmt daraus die Marktlücke, die der Prototyp schließen soll. Abschnitt~3.1 beschreibt das Vorgehen, die Abschnitte~3.2 bis 3.4 die betrachteten Systeme nach Gruppen, Abschnitt~3.5 die Kriterien, Abschnitt~3.6 den Vergleich und Abschnitt~3.7 die Lücke. Die Marktanalyse wurde gemeinsam bearbeitet.
 
 \section{Vorgehen und Quellen}
-Die Analyse stützt sich auf die öffentlich zugängliche Produktdokumentation, die Preisseiten der Anbieter und die Beschreibungen in den App-Stores (Stand: 2.~November 2026). Ein eigener Praxistest der Anwendungen wurde nicht durchgeführt; die Aussagen beziehen sich daher auf die von den Herstellern dokumentierten Funktionen. Betrachtet werden kommerzielle Reiseplaner, kommerzielle Sprachlern-Apps und quelloffene Anwendungen, die auf eigener Hardware betrieben werden (self-hosted). Aus jeder Gruppe wurden verbreitete Vertreter ausgewählt, deren Funktionsumfang sich mit dem geplanten Dashboard überschneidet. Die Umfrage in Kapitel~4 bestätigt die Auswahl im Nachhinein: Von den dort genannten Apps sind Wanderlog, Anki und Duolingo vertreten, letzteres wird in Abschnitt~3.3 eingeordnet.
+Die Analyse stützt sich auf die öffentlich zugängliche Produktdokumentation, die Preisseiten der Anbieter und die Beschreibungen in den App-Stores (Stand: 2.~November 2026; einzelne Angaben wurden am 22.~Dezember 2026 nachgeprüft, das jeweilige Abrufdatum steht im Literaturverzeichnis). Ein eigener Praxistest der Anwendungen wurde nicht durchgeführt; die Aussagen beziehen sich daher auf die von den Herstellern dokumentierten Funktionen. Betrachtet werden kommerzielle Reiseplaner, kommerzielle Sprachlern-Apps und quelloffene Anwendungen, die auf eigener Hardware betrieben werden (self-hosted). Aus jeder Gruppe wurden verbreitete Vertreter ausgewählt, deren Funktionsumfang sich mit der geplanten Anwendung überschneidet. Die Umfrage in Kapitel~4 stützt die Auswahl nur teilweise (Rohdaten in Anhang~B, Tabelle~\ref{tab:freitext}). Wanderlog und Anki standen im Fragebogen als Antwort zur Auswahl; von den zwölf Befragten nennt eine Person Wanderlog, drei nennen Anki. TripIt, LingoDeer und AdventureLog waren keine Antwortoption, im Freitextfeld nennt sie niemand (Anhang~A, Fragen~3 und 4). Das mit acht Nennungen meistgenutzte Duolingo wird in Abschnitt~3.3.1 eingeordnet. Für die Reiseplanung greifen die Befragten überwiegend auf Google Maps und eine Notizen-App zurück, also auf keine spezialisierten Reiseplaner.
 
 \section{Reiseplaner}
 
 \subsection{Wanderlog}
-Wanderlog ist ein Reiseplaner für Web und Mobilgeräte, der Reiseziele, Tagespläne und Buchungen in einer gemeinsamen Karten- und Listenansicht zusammenführt und zusätzlich eine Budgetverfolgung anbietet. Die Grundversion ist kostenlos; der Offline-Zugriff auf die Reisepläne, die Routenoptimierung und der Export nach Google Maps sind der Pro-Version vorbehalten, die für 39,99~USD pro Jahr angeboten wird \cite{wanderlogpro}. Vom Funktionsumfang her ist Wanderlog das Produkt, das dem Reisebereich des Prototyps am nächsten kommt.
+Wanderlog ist ein Reiseplaner für Web und Mobilgeräte, der Reiseziele, Tagespläne und Buchungen in einer gemeinsamen Karten- und Listenansicht zusammenführt und zusätzlich eine Budgetverfolgung anbietet. Die Grundversion ist kostenlos; der Offline-Zugriff auf die Reisepläne, die Routenoptimierung und der Export nach Google Maps sind der Pro-Version vorbehalten, die ab 39,99~USD pro Jahr angeboten wird \cite{wanderlogpro}. Im Funktionsumfang kommt Wanderlog dem Reisebereich des Prototyps am nächsten.
 
 \subsection{TripIt}
 TripIt ist kein Planungswerkzeug im engeren Sinn, Packlisten oder ein Budget gibt es dort nicht. Die Anwendung erzeugt aus weitergeleiteten Buchungsbestätigungen automatisch einen Reiseplan und dient damit der Organisation bereits gebuchter Reisen. Der Reiseplan ist laut Hersteller auch ohne Internetverbindung abrufbar; Zusatzfunktionen wie Flugstatusmeldungen sind Teil des Abonnements TripIt Pro, das im deutschen App Store 48,99~EUR pro Jahr kostet \cite{tripitappstore}. TripIt steht hier für den Typ Reiseorganisator, bei dem die Daten aus Buchungs-E-Mails stammen und damit zwangsläufig über den Server des Anbieters laufen.
@@ -875,25 +1069,23 @@ TripIt ist kein Planungswerkzeug im engeren Sinn, Packlisten oder ein Budget gib
 \section{Sprachlern-Apps}
 
 \subsection{LingoDeer}
-LingoDeer ist eine kommerzielle Sprachlern-App mit Schwerpunkt auf ostasiatischen Sprachen wie Japanisch und Koreanisch, die strukturierte Lektionen, Vokabeln und Übungen bereitstellt und über einen Offline-Modus verfügt, für den die Lektionen vorab heruntergeladen werden \cite{lingodeerappstore}. Kostenlos sind lediglich die ersten Lektionen; der vollständige Zugang kostet 14,99~USD pro Monat beziehungsweise 95,99~USD pro Jahr \cite{lingodeerpricing}. Duolingo und Babbel, die in der Einleitung genannt wurden und die laut Umfrage am häufigsten genutzt werden, werden nicht gesondert betrachtet, da LingoDeer als Vertreter der abonnementbasierten Sprachlern-Apps mit seinem Sprachangebot näher am Zielsprachenumfang dieser Arbeit liegt.
+LingoDeer ist eine kommerzielle Sprachlern-App mit Schwerpunkt auf ostasiatischen Sprachen wie Japanisch und Koreanisch, die strukturierte Lektionen, Vokabeln und Übungen bereitstellt und über einen Offline-Modus verfügt \cite{lingodeerappstore}, der zahlenden Mitgliedern vorbehalten ist und für den das Kursmaterial vorab heruntergeladen wird \cite{lingodeeroffline}. Kostenlos sind lediglich ausgewählte Inhalte, je nach Kurs etwa die Alphabet-Lektionen und die erste Einheit des Hauptkurses \cite{lingodeerfree}; der vollständige Zugang kostet 14,99~USD pro Monat beziehungsweise 95,99~USD pro Jahr \cite{lingodeerpricing}. Duolingo und Babbel, die in der Einleitung genannt wurden, werden nicht gesondert betrachtet, obwohl Duolingo in der Umfrage mit acht Nennungen unter zwölf Befragten die meistgenutzte Sprachlern-App ist (Babbel: zwei Nennungen). LingoDeer liegt als Vertreter der abonnementbasierten Sprachlern-Apps mit seinem Sprachangebot näher am Zielsprachenumfang dieser Arbeit.
 
 \subsection{Anki}
-Anki ist ein quelloffenes Karteikartenprogramm, das Vokabeln nach dem Prinzip der verteilten Wiederholung aus Abschnitt~2.2.2 abfragt. Die Desktop-Version ist kostenlos, die Karten werden lokal gespeichert, und der Abgleich zwischen Geräten über den Dienst AnkiWeb ist ein optionaler Zusatz \cite{anki}. Die iOS-Version AnkiMobile wird einmalig mit 29,99~EUR berechnet \cite{ankimobile}. Vorgefertigte Lektionen enthält Anki nicht; Inhalte müssen selbst erstellt oder aus geteilten Kartensätzen importiert werden. Anki ist damit das Gegenstück zu LingoDeer: lokal und offen, aber ohne Inhalte.
+Anki ist ein quelloffenes Karteikartenprogramm, das Vokabeln nach dem Prinzip der verteilten Wiederholung aus Abschnitt~2.2.2 abfragt. Die Desktop-Version ist kostenlos \cite{anki}, die Karten werden lokal gespeichert \cite{ankimanual}, und der Abgleich zwischen Geräten über den Dienst AnkiWeb ist ein optionaler Zusatz \cite{ankimobile}. Die iOS-Version AnkiMobile wird einmalig mit 29,99~EUR berechnet \cite{ankimobile}. Vorgefertigte Lektionen enthält Anki nicht; Inhalte müssen selbst erstellt oder aus geteilten Kartensätzen importiert werden. Anki ist damit das Gegenstück zu LingoDeer: lokal und offen, aber ohne Inhalte.
 
-\section{Self-hosted-Lösungen}
+\section{Self-hosted-Lösung AdventureLog}
+Als Vertreter der Self-hosted-Lösungen wurde AdventureLog aufgenommen, ein quelloffenes Reisetagebuch mit Reiseplanung, Packlisten und Weltkarte, das unter der GPL-3.0 steht und per Docker auf eigener Hardware betrieben wird \cite{adventurelog}. Die Daten verbleiben damit auf dem eigenen Server. Als Webanwendung ist AdventureLog allerdings nur nutzbar, solange der Client den Server erreicht; einen Sprachlernbereich gibt es nicht. Architektonisch entspricht AdventureLog dem zweiten Ansatz aus Abschnitt~2.5.5 und ist damit das Produkt, das dem Betriebsmodell des Prototyps am nächsten kommt.
 
-\subsection{AdventureLog}
-Als Vertreter der self-hosted-Lösungen wurde AdventureLog aufgenommen, ein quelloffenes Reisetagebuch mit Reiseplanung und Weltkarte, das unter der GPL-3.0 steht und per Docker auf eigener Hardware betrieben wird \cite{adventurelog}. Die Daten verbleiben damit auf dem eigenen Server. Als Webanwendung ist AdventureLog allerdings nur nutzbar, solange der Client den Server erreicht; einen Sprachlernbereich gibt es nicht. Architektonisch entspricht AdventureLog dem zweiten Ansatz aus Abschnitt~2.5.5 und ist damit das Produkt, das dem Betriebsmodell des Prototyps am nächsten kommt.
 
-Für den Vergleich fehlen noch die Kriterien.
 
 \section{Bewertungskriterien}
-Die Kriterien orientieren sich am Qualitätsmodell der ISO/IEC~25010 aus Abschnitt~2.3.1, beschränkt auf die Merkmale funktionale Eignung, Zuverlässigkeit und Sicherheit. Daraus wurden sechs Kriterien abgeleitet, die sich anhand der Herstellerangaben prüfen lassen. Die funktionale Eignung wird über drei Kriterien erfasst: den Umfang der Reisefunktionen (Reiseziele, Tagesplanung, Packliste, Budget), den Umfang der Sprachfunktionen (Vokabeln, Lektionen, Quiz, Fortschritt) und die Frage, ob beide Bereiche in einer Anwendung kombiniert sind. Die Offlinefähigkeit beschreibt, ob die Anwendung ohne Internetverbindung nutzbar ist, und betrifft damit die Zuverlässigkeit im Sinne der Verfügbarkeit. Die Datenhaltung erfasst, ob die Nutzerdaten lokal oder beim Anbieter gespeichert werden, und bildet die Vertraulichkeit aus dem Merkmal Sicherheit ab. Die Kosten sind kein Qualitätsmerkmal der Norm, für die Zielgruppe aber relevant und werden deshalb ergänzend aufgenommen.
+Die Kriterien orientieren sich am Qualitätsmodell der ISO/IEC~25010 aus Abschnitt~2.3.1, beschränkt auf die Merkmale funktionale Eignung, Zuverlässigkeit und Sicherheit. Daraus wurden fünf Kriterien abgeleitet, die sich anhand der Herstellerangaben prüfen lassen; als sechstes kommen die Kosten hinzu. Die funktionale Eignung wird über drei Kriterien erfasst: den Umfang der Reisefunktionen (Reiseziele, Tagesplanung, Packliste, Budget), den Umfang der Sprachfunktionen (Vokabeln, Lektionen, Quiz, Fortschritt) und die Frage, ob beide Bereiche in einer Anwendung kombiniert sind. Die Offlinefähigkeit beschreibt, ob die Anwendung ohne Internetverbindung nutzbar ist, und betrifft damit die Zuverlässigkeit im Sinne der Verfügbarkeit. Die Datenhaltung erfasst, ob die Nutzerdaten lokal oder beim Anbieter gespeichert werden, und bildet die Vertraulichkeit aus dem Merkmal Sicherheit ab. Die Kosten sind kein Qualitätsmerkmal der Norm, für die Zielgruppe aber relevant und werden deshalb ergänzend aufgenommen.
 
 Die Gebrauchstauglichkeit nach ISO~9241-11 (Abschnitt~2.3.2) lässt sich nur empirisch mit Nutzern beurteilen und ist deshalb nicht Teil dieses Vergleichs. Sie wird in Kapitel~7 für die Validierung des Prototyps herangezogen.
 
 \section{Vergleich}
-Tabelle~\ref{tab:marktvergleich} fasst die Bewertung der fünf Systeme nach den sechs Kriterien zusammen; die letzte Zeile zeigt zum Vergleich den angestrebten Prototyp.
+Tabelle~\ref{tab:marktvergleich} fasst die Bewertung der fünf Systeme zusammen. Das Kriterium der Kombination ergibt sich aus den Spalten Reise und Sprache und hat deshalb keine eigene Spalte; die letzte Zeile zeigt zum Vergleich den angestrebten Prototyp.
 
 \begin{table}[!htb]
     \centering
@@ -903,20 +1095,20 @@ Tabelle~\ref{tab:marktvergleich} fasst die Bewertung der fünf Systeme nach den 
         \toprule
         System & Reise & Sprache & Offline & Daten & Kosten \\
         \midrule
-        Wanderlog \cite{wanderlogpro} & Ziele, Tagesplan, Budget & nein & nur Pro-Version & Anbieter-Cloud & gratis, Pro 39,99 USD/Jahr \\
+        Wanderlog \cite{wanderlogpro} & Ziele, Tagesplan, Budget & nein & nur Pro-Version & Anbieter-Cloud & gratis, Pro ab 39,99 USD/Jahr \\
         TripIt \cite{tripitappstore} & Reiseplan aus Buchungen & nein & Abruf des Plans & Anbieter-Cloud & gratis, Pro 48,99 EUR/Jahr \\
         Anki \cite{anki, ankimobile} & nein & Vokabeln (Spaced Repetition) & vollständig & lokal, Sync optional & Desktop gratis, iOS 29,99 EUR \\
-        LingoDeer \cite{lingodeerappstore, lingodeerpricing} & nein & Lektionen, Vokabeln, Übungen & Offline-Modus, Lektionen vorab laden & Anbieter-Cloud & erste Lektionen gratis, 14,99 USD/Monat \\
-        AdventureLog \cite{adventurelog} & Ziele, Tagesplan, Tagebuch & nein & nur im eigenen Netz & eigener Server & gratis (GPL-3.0), eigene Hardware \\
+        LingoDeer \cite{lingodeerappstore, lingodeerpricing, lingodeeroffline} & nein & Lektionen, Vokabeln, Übungen & nur Premium, Lektionen vorab laden & Anbieter-Cloud & erste Einheit gratis, 14,99 USD/Monat \\
+        AdventureLog \cite{adventurelog} & Ziele, Tagesplan, Packliste, Tagebuch & nein & nur im eigenen Netz & eigener Server & gratis (GPL-3.0), eigene Hardware \\
         \midrule
-        Prototyp dieser Arbeit & Ziele, Tagesplan, Packliste, Budget & Vokabeln, Lektionen, Quiz, Fortschritt & vollständig & Raspberry Pi & keine laufenden Kosten \\
+        Prototyp dieser Arbeit & Ziele, Tagesplan, Packliste, Budget, Notizen & Vokabeln, Lektionen, Quiz, Fortschritt & vollständig, im eigenen Netz & Raspberry Pi & kein Abonnement; einmalig Hardware, Strom im Betrieb \\
         \bottomrule
     \end{tabular}
     \caption{Kriteriengestützter Vergleich der betrachteten Systeme (Stand 2. November 2026)}
     \label{tab:marktvergleich}
 \end{table}
 
-Keines der betrachteten Systeme deckt beide Bereiche ab. Die Offlinefähigkeit ist bei den kommerziellen Produkten entweder an das kostenpflichtige Abonnement gebunden (Wanderlog, LingoDeer) oder auf den Abruf bereits angelegter Pläne beschränkt (TripIt). Eine lokale Datenhaltung bieten nur Anki und AdventureLog, also die beiden quelloffenen Anwendungen; die übrigen Produkte sind kontobasierte Cloud-Dienste, bei denen die Daten beim Anbieter liegen. Abbildung~\ref{fig:luecke} ordnet die Systeme nach den beiden Dimensionen ein, die den Prototyp ausmachen.
+Keines der betrachteten Systeme deckt beide Bereiche ab. Die Offlinefähigkeit ist bei den kommerziellen Produkten entweder an die kostenpflichtige Version gebunden (Wanderlog, LingoDeer) oder auf den Abruf bereits angelegter Pläne beschränkt (TripIt). Eine lokale Datenhaltung bieten nur Anki und AdventureLog, also die beiden quelloffenen Anwendungen; die übrigen Produkte sind kontobasierte Cloud-Dienste, bei denen die Daten beim Anbieter liegen. Abbildung~\ref{fig:luecke} ordnet die Systeme nach den beiden Dimensionen ein, die den Prototyp ausmachen.
 
 \begin{figure}[!htb]
     \centering
@@ -938,9 +1130,9 @@ Keines der betrachteten Systeme deckt beide Bereiche ab. Die Offlinefähigkeit i
 \end{figure}
 
 \section{Abgeleitete Lücke}
-Der Vergleich zeigt, dass Reiseplanung und Sprachenlernen am Markt getrennt bedient werden. Für die Reiseplanung gibt es Produkte, die aber entweder cloudgebunden sind oder, wie AdventureLog, zwar lokal betrieben werden, jedoch keinen Sprachlernbereich bieten. Für das Sprachenlernen gilt das Umgekehrte: LingoDeer liefert fertige Lerninhalte, bindet sie aber an ein Abonnement und an die Infrastruktur des Anbieters; Anki arbeitet lokal und offline, bringt aber weder Lerninhalte noch einen Reisebezug mit.
+Der Vergleich zeigt, dass Reiseplanung und Sprachenlernen am Markt getrennt bedient werden. Die betrachteten Reiseplaner sind entweder cloudgebunden (Wanderlog, TripIt) oder werden lokal betrieben (AdventureLog). Einen Sprachlernbereich bietet keiner von ihnen. Für das Sprachenlernen gilt Entsprechendes: LingoDeer liefert fertige Lerninhalte, bindet sie aber an eine kostenpflichtige Mitgliedschaft und an die Infrastruktur des Anbieters; Anki arbeitet lokal und offline, bringt aber weder Lerninhalte noch einen Reisebezug mit.
 
-Die Lücke liegt in der Kombination: beide Bereiche in einer Anwendung, vollständige Offlinefähigkeit, Datenhaltung auf eigener Hardware und keine laufenden Kosten gibt es jeweils einzeln, aber in keinem der Systeme zusammen. Lokale Datenhaltung findet sich bei Anki und AdventureLog, der Funktionsumfang orientiert sich an Wanderlog und LingoDeer. Der Prototyp soll diese vier Eigenschaften zusammen erfüllen. Damit ist Aufgabe~1 bearbeitet. Ob potenzielle Nutzer diese Lücke ebenso sehen und welche Funktionen ihnen wichtig sind, klärt Kapitel~4.
+Die Lücke liegt in der Kombination: Vollständige Offlinefähigkeit, Datenhaltung auf eigener Hardware und der Verzicht auf ein Abonnement finden sich jeweils bei einzelnen Systemen. Beide Bereiche in einer Anwendung bietet dagegen keines, und damit auch nicht alle vier Eigenschaften zusammen. Lokale Datenhaltung findet sich bei Anki und AdventureLog, der Funktionsumfang orientiert sich an Wanderlog und LingoDeer. Der Prototyp soll diese vier Eigenschaften zusammen erfüllen. Damit ist Aufgabe~1 bearbeitet. Ob potenzielle Nutzer diese Lücke ebenso sehen und welche Funktionen ihnen wichtig sind, klärt Kapitel~4.
 
 % Gliederung der Kapitel 4 bis 10 als Skelett (05.11.2026). Platzhalterzeilen beim Schreiben ersetzen;
 % ohne Text kann LaTeX zwischen leeren Ueberschriften nicht umbrechen.
@@ -967,9 +1159,62 @@ Dieses Kapitel wird derzeit bearbeitet.
 \chapter{Konzeption}
 Dieses Kapitel wird derzeit bearbeitet.
 \section{Systemarchitektur}
+Die Systemarchitektur wurde von Michael Kurz bearbeitet; der Abschnitt bearbeitet Aufgabe~3.1. Maßgeblich sind drei Vorgaben aus der Zielsetzung (Abschnitt~1.3): Die Anwendung läuft ohne Internetverbindung, sie hält ihre Daten auf lokaler Hardware und führt sie je Benutzer getrennt (Abschnitt~2.1.4). Daraus ergibt sich, wie die Anwendung in Schichten gegliedert ist, wie sie auf Raspberry Pi und Endgeräte verteilt wird und welche Technologieentscheidungen daraus folgen.
+
 \subsection{Schichten der Anwendung}
+Die Anwendung ist in Schichten gegliedert, wie sie Abschnitt~2.5.4 allgemein beschreibt; Abbildung~\ref{fig:architektur} zeigt den Aufbau des Prototyps. Die oberste Schicht bildet die Präsentation aus Controllern und serverseitig gerenderten Thymeleaf-Vorlagen (Abschnitt~2.5.2); sie nimmt Anfragen entgegen und gibt fertige HTML-Seiten zurück. Darunter liegt die Service-Schicht, die die Geschäftslogik bündelt, und darunter die Datenzugriffsschicht aus Repositories, die den Zugriff auf die Datenbank kapselt \cite{springstereotypes}. Die unterste Schicht ist die dateibasierte Datenbank. Vor den Controllern steht ein Interceptor, der bei jeder Anfrage prüft, ob ein Profil gewählt ist (Abschnitt~5.4). Die Aufrufe laufen von oben nach unten: Ein Controller übergibt die fachliche Arbeit an einen Service, und der Service greift über Repositories auf die Datenbank zu. Nur Stammdaten, also Sprachen, Lektionen und Vokabeln, lesen die Controller direkt aus dem Repository, weil dort keine Geschäftslogik anfällt. Die Trennung hält die Geschäftslogik frei von Darstellungs- und Datenbankdetails, sodass sie sich ohne Oberfläche testen lässt (Abschnitt~6.6). Sie ist die Grundlage für den Aufbau des Backends in Abschnitt~6.2.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw, rounded corners=2pt, minimum width=2.3cm, minimum height=1cm, align=center, font=\small},
+        pfeil/.style={-{Stealth[length=2mm]}, thick},
+        node distance=0.9cm and 0.7cm]
+        \node[box] (browser) {Endgerät\\Browser};
+        \node[box, right=1.1cm of browser] (ic) {Interceptor\\Profilprüfung};
+        \node[box, right=of ic] (ctrl) {Controller};
+        \node[box, right=of ctrl] (svc) {Services};
+        \node[box, below=of ctrl] (view) {Thymeleaf-\\Vorlagen};
+        \node[box, below=of svc] (repo) {Repositories};
+        \node[box, right=of repo] (db) {H2-Datei};
+        \draw[pfeil] (browser) -- node[above, font=\footnotesize] {HTTP} (ic);
+        \draw[pfeil] (ic) -- (ctrl);
+        \draw[pfeil] (ctrl) -- (svc);
+        \draw[pfeil] (svc) -- (repo);
+        \draw[pfeil] (repo) -- node[above, font=\footnotesize] {SQL} (db);
+        \draw[pfeil] (ctrl) -- node[left, font=\footnotesize] {Modell} (view);
+        \draw[pfeil, dashed] (ctrl.south east) -- (repo.north west);
+        \draw[pfeil] (view.west) -| node[pos=0.25, below, font=\footnotesize] {HTML} (browser.south);
+        \draw[dotted, rounded corners=4pt] ($(ic.north west)+(-0.3,0.75)$) rectangle ($(db.south east)+(0.3,-0.6)$);
+        \node[font=\footnotesize, anchor=north west] at ($(ic.north west)+(-0.25,0.7)$) {Raspberry Pi};
+    \end{tikzpicture}
+    \caption{Aufbau des Prototyps auf dem Raspberry Pi; gestrichelt der direkte Lesezugriff der Controller auf Stammdaten (eigene Darstellung)}
+    \label{fig:architektur}
+\end{figure}
+
 \subsection{Verteilung auf Raspberry Pi und Endgeräte}
+Der Raspberry~Pi übernimmt die Rolle des lokalen Servers aus Abschnitt~2.5.5; Abbildung~\ref{fig:offline} zeigt diese Verteilung auf der rechten Seite. Auf dem Pi laufen die Anwendung mit ihrem eingebetteten Webserver und die Datenbank, und die Seiten entstehen vollständig dort (Abschnitt~2.5.2). Die Endgeräte der Nutzer, etwa Smartphone oder Laptop, benötigen lediglich einen Webbrowser und zeigen die vom Pi gelieferten Seiten an; eigene Anwendungslogik oder eine Installation entfällt. Pi und Endgeräte befinden sich im selben lokalen Netz, sodass die gesamte Kommunikation ohne Internetverbindung auskommt. Die Erreichbarkeit des Pi im Netz und sein Betrieb werden in Abschnitt~6.5 behandelt.
+
 \subsection{Technologieentscheidungen}
+Aus diesem Verteilungsmodell ergeben sich die Technologieentscheidungen. Tabelle~\ref{tab:entscheidungen} stellt jede Entscheidung der naheliegenden Alternative gegenüber und nennt den Grund für die Wahl; die Werkzeuge selbst beschreibt Abschnitt~2.6. Die Oberfläche entsteht auf dem Server. Eine Progressive Web App schied aus, weil ein Service Worker HTTPS voraussetzt und jedes Gerät dann einen eigenen Offline-Stand hält (Abschnitt~2.5.5). Die Datenbank läuft eingebettet in der Anwendung, sodass auf dem Raspberry Pi neben der Anwendung kein zweiter Dienst einzurichten ist. Auf ein Sicherheits-Framework wurde verzichtet, weil die Profile ohne Passwort auskommen; die Folgen behandelt Abschnitt~5.4.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.2cm}}
+        \toprule
+        Entscheidung & Alternative & Grund für die Wahl \\
+        \midrule
+        Serverseitiges Rendering mit Thymeleaf & Progressive Web App mit Logik im Browser & Service Worker nur über HTTPS; ein gemeinsamer Datenbestand auf dem Pi statt eines Offline-Stands je Gerät (Abschnitt~2.5.5) \\
+        Spring Boot mit eingebettetem Webserver & getrennt installierter Webserver & eine ausführbare Datei, auf dem Pi genügt eine Java-Installation \cite{springboot} \\
+        H2, eingebettet und dateibasiert & Datenbankserver als eigener Dienst & kein zweiter Dienst auf dem Pi, die Daten liegen in einer Datei \cite{h2db} \\
+        Bootstrap und Icons als WebJars & Laden über ein Content Delivery Network & ohne Internetverbindung nicht erreichbar (Abschnitt~2.6.4) \cite{webjars} \\
+        Eigener Interceptor für die Profilprüfung & Spring Security & Profile ohne Passwort, ein Anmeldeverfahren entfällt (Abschnitt~5.4) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Technologieentscheidungen des Prototyps mit der jeweils naheliegenden Alternative}
+    \label{tab:entscheidungen}
+\end{table}
+
 \section{Datenmodell}
 \subsection{ER-Modell}
 \subsection{Reisebereich}
@@ -981,15 +1226,108 @@ Dieses Kapitel wird derzeit bearbeitet.
 \subsection{Sprach-Screens}
 \subsection{Mockups}
 \section{Sicherheitskonzept}
+Das Sicherheitskonzept wurde von Michael Kurz bearbeitet und gehört zu Aufgabe~3.4. Es leitet den Schutzbedarf aus dem Einsatzszenario ab: Der Prototyp läuft als lokaler Server auf dem Raspberry Pi im Heimnetz (Abschnitt~5.1) und verarbeitet die Reise- und Lerndaten eines Haushalts. Es werden weder Zahlungsdaten noch Zugangsdaten fremder Dienste verarbeitet, und es findet keine Übertragung ins Internet statt. Der Server ist nur aus dem lokalen Netz erreichbar, solange der Router keine Anfragen von außen weiterleitet. Sicherheit wird als eines der Qualitätsmerkmale aus dem Modell in Abschnitt~2.3.1 verstanden und hier auf das lokale Szenario zugeschnitten \cite{iso25010}. Tabelle~\ref{tab:bedrohungen} fasst die betrachteten Bedrohungen, die Maßnahmen im Prototyp und die verbleibenden Risiken zusammen; die folgenden Absätze begründen die Einträge.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.8cm}}
+        \toprule
+        Bedrohung & Maßnahme im Prototyp & Verbleibendes Risiko \\
+        \midrule
+        Aufruf ohne gewähltes Profil & Interceptor leitet auf die Profilauswahl um & keines bekannt \\
+        Fremder Datensatz über eine veränderte URL & Abfragen sind an das Profil der Sitzung gebunden, Antwort mit Statuscode~404 & jede Person im Netz kann jedes Profil wählen \\
+        Sitzungskennung in Verlauf oder Protokollen & Kennung nur im Cookie, nicht in der URL & Mitlesen im selben Netz, da HTTP unverschlüsselt ist \\
+        Cross-Site-Request-Forgery & Änderungen nur über POST, kein Token & in Kauf genommen \\
+        Einschleusen von SQL & Abfragen mit gebundenen Parametern & keines bekannt \\
+        Offene Datenbankkonsole & Konsole abgeschaltet & Datenbankdatei auf dem Pi unverschlüsselt \\
+        Manipulierte Quiz-Punkte & Auswertung nur auf dem Server & ein Quiz ist beliebig oft wiederholbar \\
+        Schwachstellen in Bibliotheken & Meldungen verfolgen, Bibliothek aktualisieren & Zeit bis zur Aktualisierung \\
+        \bottomrule
+    \end{tabular}
+    \caption{Betrachtete Bedrohungen, Maßnahmen und verbleibende Risiken des Prototyps}
+    \label{tab:bedrohungen}
+\end{table}
+
+Gespeichert werden je Profil Vorname, Nachname und Punktestand sowie die selbst eingegebenen Reise- und Lerndaten. Sie liegen ausschließlich in einer Datenbankdatei auf dem Raspberry Pi; die Anwendung überträgt sie an keinen Dritten (Abschnitt~2.1.3). Weitere Angaben zur Person, etwa eine E-Mail-Adresse, erhebt sie nicht; das entspricht dem Grundsatz der Datenminimierung \cite[Art.~5 Abs.~1 Buchst.~c]{dsgvo}. Auf eine Anmeldung mit Passwort wird verzichtet, weil das Gerät in einem vertrauenswürdigen lokalen Netz betrieben wird (Abschnitt~2.1.4). Die Anwendung speichert damit auch keine Zugangsdaten.
+
+Die Profile sind keine Zugangskontrolle: Jede Person im Netz kann in der Profilauswahl jedes Profil wählen. Die Trennung verhindert, dass Daten eines anderen Profils versehentlich oder über eine veränderte URL angezeigt oder geändert werden. Reisen, Notizen, Quiz-Ergebnisse und Lernstände sind deshalb an das Profil der Sitzung gebunden. Für alle Profile sichtbar sind nur die Namen in der Profilauswahl und die Rangliste mit Namen und Punktzahl. Ruft ein Profil über eine veränderte URL einen fremden Datensatz auf, antwortet die Anwendung mit dem Statuscode~404 und nicht mit~403; so bleibt offen, ob der Datensatz existiert \cite[Abschn.~15.5.4]{rfc9110}. OWASP führt fehlende Prüfungen dieser Art unter dem Titel Broken Access Control an erster Stelle seiner Top~10 \cite{owasptop10a01}. Die technische Umsetzung beschreibt Abschnitt~6.2.
+
+Die Sitzung wird auf dem Server gehalten; der Browser erhält nur eine Sitzungskennung in einem Cookie, nicht in der URL \cite[Abschn.~8.4]{rfc6265}. Die Übertragung zwischen Browser und Raspberry Pi erfolgt über HTTP ohne Verschlüsselung. Wer im selben Netz mitliest, kann Inhalte und Sitzungskennung sehen \cite[Abschn.~8.3]{rfc6265}. Für den Prototyp wird das hingenommen, weil das Heimnetz als vertrauenswürdig gilt. Für den Betrieb unterwegs nennt Abschnitt~2.5.5 ein eigenes lokales Netz, etwa den Hotspot eines Smartphones; in einem fremden Netz wie dem WLAN eines Hotels gilt die Annahme nicht.
+
+Ein Schutz gegen Cross-Site-Request-Forgery ist nicht umgesetzt. Bei einem solchen Angriff löst eine präparierte Webseite im Browser eines Nutzers unbemerkt Anfragen an die Anwendung aus und nutzt dabei dessen laufende Sitzung \cite{owaspcsrf}. Dass der Server nur im lokalen Netz erreichbar ist, schließt das nicht aus, weil der Browser des Nutzers selbst in diesem Netz steht. Alle ändernden Aktionen sind als POST-Anfragen umgesetzt, ein Token im Formular fehlt jedoch. Spring Security stellt ein solches Token bereit und prüft es bei POST-Anfragen in der Voreinstellung \cite{springsecuritycsrf}; es wurde nicht eingebunden, weil die Anwendung ohne Anmeldeverfahren auskommt. Das verbleibende Risiko wird für den Prototyp in Kauf genommen: Die Anwendung kennt weder Passwörter noch Zahlungsfunktionen, betroffen sind allein die Reise- und Lerndaten des Haushalts. Für einen Einsatz über den Prototyp hinaus ist dieser Schutz nachzurüsten. Kapitel~8 greift den fehlenden Schutz und die unverschlüsselte Übertragung auf.
+
+Die Anwendung bindet Fremdbibliotheken ein und übernimmt damit deren Schwachstellen. OWASP führt Fehler in der Lieferkette von Software, zu denen Komponenten mit bekannten Schwachstellen gehören, als eigene Risikoklasse \cite{owasptop10a03}. Für das Repository sind die Dependabot-Warnungen von GitHub eingeschaltet. Sie melden eine verwendete Bibliothek, sobald für sie eine Schwachstelle bekannt wird \cite{dependabot}. Eine Meldung wird danach bewertet, ob die Anwendung die betroffene Funktion nutzt; anschließend wird die Bibliothek aktualisiert. So meldete Dependabot im Dezember 2026 eine Schwachstelle im eingebetteten Webserver. Die betroffene Funktion nutzt die Anwendung nicht, die Meldung wurde dennoch mit dem Wechsel von Spring Boot~4.1.2 auf~4.1.4 behoben.
 
 \chapter{Implementierung}
-Dieses Kapitel folgt mit der Implementierung des Prototyps.
+Dieses Kapitel beschreibt die Umsetzung des Prototyps auf Grundlage der Konzeption aus Kapitel~5. Abschnitt~6.1 behandelt die Projektstruktur und den Build, Abschnitt~6.2 das Backend mit der Geschäftslogik, Abschnitt~6.3 das Frontend, Abschnitt~6.4 die Datenhaltung, Abschnitt~6.5 den Betrieb auf dem Raspberry Pi und Abschnitt~6.6 die automatisierten Tests.
+
 \section{Projektstruktur und Build}
+Die Projektstruktur und der Build wurden von Michael Kurz bearbeitet. Das Projekt folgt dem Standardaufbau eines Maven-Projekts: Der Quelltext liegt getrennt von den Ressourcen und den Testklassen, und der Java-Code ist in Pakete nach den Schichten aus Abschnitt~5.1 gegliedert, also je ein Paket für Controller, Services, Repositories, die Entitäten des Datenmodells und die Konfiguration. Unter den Ressourcen liegen die Thymeleaf-Vorlagen, die statischen Dateien und die zentrale Konfigurationsdatei der Anwendung. Tabelle~\ref{tab:pakete} zeigt die Pakete mit der Zahl ihrer Klassen.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{lr>{\raggedright\arraybackslash}p{9.6cm}}
+        \toprule
+        Paket & Klassen & Inhalt \\
+        \midrule
+        \texttt{config} & 4 & Interceptor, Web-Konfiguration, Uhr, Startdaten \\
+        \texttt{controller} & 6 & Startseite, Profilauswahl, Reisen, Notizen, Vokabeln, Quiz \\
+        \texttt{service} & 12 & sechs Services, Wiederholungsregel, Eingabeprüfung, vier Datenobjekte \\
+        \texttt{repository} & 11 & je eine Schnittstelle pro Entität \\
+        \texttt{model} & 11 & Entitäten des Datenmodells \\
+        \bottomrule
+    \end{tabular}
+    \caption{Pakete der Anwendung mit der Zahl ihrer Klassen, ohne die Startklasse (Stand 22. Dezember 2026)}
+    \label{tab:pakete}
+\end{table}
+
+Maven löst die Abhängigkeiten auf, übersetzt den Code, führt die Tests aus und erzeugt das Ergebnis (Abschnitt~2.6.7) \cite{maven}. Die Versionen der meisten Bibliotheken gibt die übergeordnete Projektdatei von Spring Boot vor \cite{springboot}. Von Hand festgelegt sind nur die Versionen der WebJars für Bootstrap und die Bootstrap Icons. Der Build verwendet damit auf jedem Rechner dieselben Bibliotheksversionen; Maven selbst und das Java Development Kit sind nicht festgeschrieben und in Tabelle~\ref{tab:versionen} dokumentiert. Das Ergebnis des Builds ist ein ausführbares Java-Archiv (JAR) mit eingebettetem Webserver. Auf dem Raspberry Pi ist dafür nur eine Laufzeitumgebung für Java~21 nötig; den Betrieb beschreibt Abschnitt~6.5.
+
+Code und Dokumentation werden gemeinsam mit Git versioniert \cite{git}. Entwickelt wird auf dem Zweig \texttt{dev}. Der Zweig \texttt{main} führt den lauffähigen Stand, den der Betreuer einsieht, und enthält auch diesen Bericht. Ein fertiger Stand gelangt über einen Pull Request von \texttt{dev} nach \texttt{main}, den der jeweils andere Verfasser durchsieht. Vorher wird der Build mit allen Tests aus Abschnitt~6.6 lokal ausgeführt. Eine automatische Ausführung der Tests auf einem Server ist nicht eingerichtet.
+
 \section{Backend}
+Das Backend wurde von Michael Kurz bearbeitet und gehört zu Aufgabe~4.1. Es bündelt die Geschäftslogik der Anwendung und ist nach dem Schichtenmodell aus Abschnitt~5.1 aufgebaut: Controller nehmen die Anfragen entgegen und geben das Ergebnis an die Oberfläche weiter, Services enthalten die eigentliche Logik, und Repositories kapseln den Datenbankzugriff. Grundlage sind Spring Web MVC für die Zuordnung von Anfragen zu Methoden (Abschnitt~2.5.2) und die Stereotypen \texttt{@Controller} und \texttt{@Service}, mit denen Spring die Klassen erkennt und verknüpft (Abschnitt~2.5.4) \cite{springmvc, springstereotypes}. Die Repositories sind Schnittstellen ohne eigene Implementierung: Spring Data JPA leitet die Abfragen aus den Methodennamen ab \cite{springdatajpa}; die Einzelheiten gehören zu Abschnitt~6.4. Tabelle~\ref{tab:controller} ordnet den sechs Controllern ihre Pfade und Services zu.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        Controller & Pfade & Service \\
+        \midrule
+        Profilauswahl & \texttt{/login}, \texttt{/benutzer/neu}, \texttt{/logout} & Benutzer-Service \\
+        Startseite & \texttt{/} & Dashboard-Service \\
+        Reisen & \texttt{/reisen} und Unterpfade & Reise-Service \\
+        Notizen & \texttt{/notizen} und Unterpfade & Notizen-Service \\
+        Vokabeln & \texttt{/lernen} und Unterpfade & Vokabel-Service \\
+        Quiz & \texttt{/quiz} und Unterpfade, \texttt{/highscore} & Quiz-Service \\
+        \bottomrule
+    \end{tabular}
+    \caption{Controller des Prototyps mit ihren Pfaden und Services}
+    \label{tab:controller}
+\end{table}
+
 \subsection{Profilauswahl und Sitzung}
+Die Anwendung ist für mehrere Nutzer eines Haushalts auf einem gemeinsamen Gerät gedacht und kommt ohne Anmeldung mit Passwort aus; die Begründung steht im Sicherheitskonzept (Abschnitt~5.4). Beim Aufruf wird ein vorhandenes Profil ausgewählt oder ein neues angelegt. Der \texttt{LoginController} zeigt die Profilliste und überträgt die Kennung des gewählten oder neu angelegten Profils in die serverseitige Sitzung. Eine Kennung, zu der es kein Profil gibt, übernimmt er nicht. Vom Browser wird dabei nur die Sitzungskennung in einem Cookie gehalten; die Anwendung ist so eingestellt, dass die Kennung ausschließlich über das Cookie und nicht über die URL übergeben wird \cite[Abschn.~8.4]{rfc6265}. Der \texttt{LoginInterceptor} ist den Controllern vorgeschaltet: Vor jeder Anfrage prüft er, ob eine Profilkennung in der Sitzung liegt, und leitet andernfalls auf die Profilauswahl um. Ausgenommen sind nur die Profilauswahl selbst, das Anlegen eines Profils, die Abmeldung, die Fehlerseite sowie die statischen Dateien, da diese ohne Sitzung erreichbar sein müssen. Die Abmeldung verwirft die Sitzung.
+
 \subsection{Reise-Services}
+Die Service-Schicht trennt die Geschäftslogik des Reisebereichs von den Controllern und den Repositories. Der \texttt{ReiseService} stellt die Reisen eines Profils bereit, legt neue Reisen an und liefert den Tagesplan einer Reise in zeitlicher Reihenfolge. Er verwaltet außerdem die zugehörige Packliste, deren Einträge sich hinzufügen und als erledigt markieren lassen. Für das Budget stellt er dem geplanten Betrag die bereits erfassten Ausgaben gegenüber und gibt den verbleibenden Spielraum zurück. Der Zugriff auf eine Reise ist an das Profil der Sitzung gebunden: Die Repository-Methode sucht nach der Kennung der Reise und zusätzlich nach dem Profil. Tagesplan, Ausgaben und Packliste werden nur über eine so geladene Reise erreicht. Ruft ein Nutzer über eine veränderte URL eine fremde Reise auf, findet der Service keinen Datensatz, und der Controller antwortet mit dem Statuscode~404 \cite[Abschn.~15.5.5]{rfc9110}. Das verhindert den Zugriff auf fremde Objekte über ihre Kennung \cite{owasptop10a01} und setzt das Sicherheitskonzept aus Abschnitt~5.4 um.
+
 \subsection{Wiederholungslogik}
+Die Wiederholungslogik setzt das Leitner-Prinzip aus Abschnitt~2.2.2 in der Variante aus Abbildung~\ref{fig:leitner} um. Jede Vokabel liegt in einem von fünf Fächern mit Abständen von 1, 3, 7, 14 und 30~Tagen. Die Abstände sind für den Prototyp festgelegt und folgen dem Grundsatz wachsender Abstände; empirisch optimiert sind sie nicht. Für jede Kombination aus Profil und Vokabel hält ein Lernfortschritt das aktuelle Fach, die Zahl der Wiederholungen und den Zeitpunkt der letzten Übung fest. Bei einer richtigen Antwort rückt die Vokabel ein Fach weiter, bei einer falschen zurück in das erste; der nächste Fälligkeitszeitpunkt ergibt sich aus dem Abstand des erreichten Fachs. Anders als bei Leitner wird eine Vokabel im fünften Fach nicht aussortiert, sondern alle 30~Tage erneut abgefragt.
+
+Der Vokabel-Service liefert zu einer Lektion die fälligen Vokabeln: alle, die das Profil noch nie geübt hat, und alle, deren letzte Übung mindestens den Abstand ihres Fachs zurückliegt. Gewertet wird eine Antwort nur, wenn die Vokabel fällig ist. Eine zweite Antwort am selben Tag, etwa durch einen doppelten Klick, ändert das Fach deshalb nicht. Ob eine Antwort richtig war, übermittelt die Oberfläche als Angabe des Nutzers; anders als beim Quiz prüft der Server sie nicht. Die wachsenden Abstände stützen sich auf den Abstandseffekt aus Abschnitt~2.2.2 \cite{cepeda2006}.
+
 \subsection{Quiz}
+Das Quiz fragt die Vokabeln einer Lektion als Multiple-Choice-Aufgaben ab und folgt damit dem Grundsatz aus Abschnitt~2.2.3, Vokabeln abzufragen statt nur anzuzeigen. Der Quiz-Service erzeugt zu jeder Vokabel einer Lektion eine Frage und stellt der richtigen deutschen Bedeutung bis zu drei Ablenker aus derselben Lektion gegenüber; die Reihenfolge der Fragen und der Antwortmöglichkeiten wird zufällig gewählt. Die Auswertung erfolgt ausschließlich auf dem Server: Der Browser übermittelt nur die gewählten Antworten, der Service vergleicht sie mit den in der Datenbank gespeicherten Bedeutungen, zählt die richtigen und speichert das Ergebnis. Welche der Antwortmöglichkeiten die richtige ist, wird dem Browser nicht mitgegeben und lässt sich daher nicht aus der Seite auslesen. Auch die Zahl der Fragen entnimmt der Service der Lektion und nicht der Anfrage; eine nicht beantwortete Frage zählt als falsch. Jede richtige Antwort erhöht die Punktzahl des Profils. Eine Rangliste führt die Profile nach ihrer Gesamtpunktzahl auf. Sie ist eine eigene Ergänzung; im Fragebogen (Anhang~A) wurde sie nicht abgefragt. Weil sich ein Quiz beliebig oft wiederholen lässt, zeigt die Punktzahl die Übungsmenge und nicht den Wissensstand.
+
+\subsection{Startseite und Notizen}
+Die Startseite ist das Dashboard im engeren Sinn (Abschnitt~2.1.1) und fasst den Stand eines Profils in Kennzahlen zusammen. Ein eigener Service berechnet sie bei jedem Aufruf aus den gespeicherten Daten: die Zahl der anstehenden Reisen und deren Gesamtbudget, den Anteil der abgehakten Packlisten-Einträge über alle Reisen, die Zahl der bereits geübten und der heute fälligen Vokabeln sowie je Sprache den Anteil der geübten Vokabeln. Als anstehend gilt eine Reise, deren Enddatum nicht in der Vergangenheit liegt. Der Service greift dafür auf den Reise-Service und den Vokabel-Service zurück, damit jede Regel nur an einer Stelle steht. Notizen hängen am Profil und nicht an einer Reise. Der Notizen-Service listet sie mit der neuesten zuerst, legt neue an und löscht nur Notizen des eigenen Profils.
+
+\subsection{Eingabeprüfung und Fehlerbehandlung}
+Die Services prüfen Eingaben, bevor sie gespeichert werden. Pflichttexte dürfen nicht leer sein und höchstens 255~Zeichen umfassen, weil die Textspalten der Datenbank so breit sind. Das betrifft Ziel und Land einer Reise, den Titel einer Aktivität, die Kategorie einer Ausgabe, die Bezeichnung eines Packlisten-Eintrags, den Inhalt einer Notiz und den Namen eines Profils. Eine Reise wird außerdem abgewiesen, wenn das Enddatum vor dem Startdatum liegt oder das Budget negativ ist, eine Ausgabe, wenn der Betrag negativ ist, und eine Aktivität, wenn ihr Datum außerhalb des Reisezeitraums liegt. Beträge mit mehr als zehn Stellen vor dem Komma werden abgewiesen, weil die Spalte sie nicht aufnimmt. In allen diesen Fällen wird nichts gespeichert. Der Controller leitet auf das Formular oder die Übersicht zurück und gibt die Fehlermeldung als Flash-Attribut mit, das der folgenden Anfrage zur Anzeige bereitsteht \cite{springflash}.
+
+Eingaben, die sich nicht in den erwarteten Typ umwandeln lassen, etwa ein Betrag ohne Zahl, weist Spring Web MVC vor dem Aufruf des Controllers mit dem Statuscode~400 ab. Verweist eine Anfrage auf einen Datensatz, den es nicht gibt oder der einem anderen Profil gehört, antwortet die Anwendung mit dem Statuscode~404 \cite[Abschn.~15.5.5]{rfc9110}. Das gilt für Reisen, Packlisten-Einträge, Notizen, Quiz-Ergebnisse, Sprachen, Lektionen und Vokabeln.
+
 \section{Frontend}
 \subsection{Templates}
 \subsection{Bootstrap im Offline-Betrieb}
@@ -1002,6 +1340,42 @@ Dieses Kapitel folgt mit der Implementierung des Prototyps.
 \subsection{Dienst und Autostart}
 \subsection{Hostname und Erreichbarkeit}
 \section{Automatisierte Tests}
+Die automatisierten Tests wurden von Michael Kurz bearbeitet und gehören zu Aufgabe~5.1. Sie prüfen die Geschäftslogik, die Bindung der Daten an das Profil und die Weiterleitungen der Anwendung und laufen bei jedem Build mit (Abschnitt~6.1). Geschrieben sind sie mit JUnit Jupiter \cite{junit} und der Testunterstützung von Spring Boot \cite{springboottest}. Tabelle~\ref{tab:tests} zeigt die 14~Testklassen. Sie enthalten 108~Testmethoden; eine davon läuft für jeden der fünf Wiederholungsabstände einmal, sodass ein Build 112~Testfälle ausführt.
+
+Die Tests gliedern sich in fünf Gruppen. Die Unit-Tests prüfen die Wiederholungsregel aus Abschnitt~6.2.3 ohne Anwendungskontext und ohne Datenbank. Die Service-Tests sind Integrationstests: Sie starten den Anwendungskontext und prüfen die Services zusammen mit Repositories und Datenbank. Ein Repository-Test stellt sicher, dass die Daten, die eine Seite anzeigt, vollständig geladen sind, bevor die Verbindung zur Datenbank geschlossen wird. Die Controller-Tests senden über MockMvc nachgebildete Anfragen samt Sitzung an die Anwendung, ohne dass ein Server läuft \cite{springmockmvc}, und prüfen Statuscode, Weiterleitungsziel und Fehlermeldung. Ein weiterer Test stellt sicher, dass die Anwendung startet.
+
+\begin{table}[!htb]
+    \centering
+    \small
+    \begin{tabular}{llr>{\raggedright\arraybackslash}p{5.6cm}}
+        \toprule
+        Testklasse & Gruppe & Testfälle & Geprüft wird \\
+        \midrule
+        WiederholungTest & Unit & 8 & Fachwechsel, Abstände, Fälligkeit \\
+        VokabelServiceTest & Service & 13 & fällige Vokabeln, Wertung nur bei Fälligkeit \\
+        ReiseServiceTest & Service & 20 & Anlegen, Budgetstand, Packliste, Eingabeprüfung \\
+        QuizServiceTest & Service & 9 & Fragen, Punkte, offene Fragen, Rangliste \\
+        NotizenServiceTest & Service & 5 & Anlegen, Eingabeprüfung, fremde Notiz \\
+        DashboardServiceTest & Service & 4 & Kennzahlen der Startseite \\
+        BenutzerServiceTest & Service & 3 & Profil anlegen, Eingabeprüfung \\
+        LazyBeziehungenTest & Repository & 5 & vollständig geladene Daten für die Seiten \\
+        ReiseControllerTest & Controller & 20 & Weiterleitungen, 404, Fehlermeldungen \\
+        LoginFlowTests & Controller & 9 & Umleitung ohne Sitzung, Profilwahl, Abmeldung \\
+        QuizControllerTest & Controller & 9 & Auswertung, 404, Umleitung ohne Sitzung \\
+        NotizenControllerTest & Controller & 4 & Löschen, 404, Fehlermeldungen \\
+        VokabelControllerTest & Controller & 2 & Umleitung ohne Sitzung, Weiterleitung \\
+        ReisedashboardApplicationTests & Start & 1 & Anwendung startet \\
+        \midrule
+        Summe & & 112 & \\
+        \bottomrule
+    \end{tabular}
+    \caption{Automatisierte Tests des Prototyps (Stand 22. Dezember 2026)}
+    \label{tab:tests}
+\end{table}
+
+Damit die Tests reproduzierbar sind und die gespeicherten Daten nicht verändern, laufen sie gegen eine eigene, nur im Arbeitsspeicher gehaltene Datenbank anstelle der Dateidatenbank aus Abschnitt~6.4. Die Service- und Controller-Tests laufen zudem jeweils in einer eigenen Transaktion, die am Ende zurückgerollt wird, sodass die Tests sich nicht gegenseitig beeinflussen \cite{springtesttx}. Das heutige Datum beziehen die Services von einer Uhr, die sich im Test verstellen lässt. Damit ist geprüft, dass eine Vokabel einen Tag vor Ablauf ihres Abstands noch nicht fällig ist und am Tag des Ablaufs fällig wird.
+
+Die Controller-Tests belegen die Regeln aus Abschnitt~5.4: Eine Anfrage ohne Sitzung wird auf die Profilauswahl umgeleitet, und der Zugriff auf eine fremde Reise, auf den Packlisten-Eintrag einer anderen Reise, auf eine fremde Notiz oder auf ein fremdes Quiz-Ergebnis endet mit dem Statuscode~404. Nicht automatisiert geprüft werden die Darstellung der Seiten, der Betrieb auf dem Raspberry Pi und die Antwortzeiten; diese Punkte behandelt Abschnitt~7.1. Die Testabdeckung wurde nicht gemessen. Die Ergebnisse der Tests wertet ebenfalls Abschnitt~7.1 aus.
 
 % ============================ 7 ERGEBNIS (Evaluation) ============================
 \chapter{Evaluation}
@@ -1019,6 +1393,9 @@ Dieses Kapitel folgt nach der Implementierung.
 \subsection{Ergebnis des System Usability Scale}
 \subsection{Beobachtungen}
 \section{Abgleich mit den Anforderungen}
+\section{Wirtschaftliche Bewertung}
+\section{Nachhaltigkeit}
+\section{Zusammenfassung und Beantwortung der Leitfrage}
 
 % ============================ 8 KRITISCHE REFLEXION ============================
 \chapter{Kritische Reflexion}
@@ -1036,12 +1413,12 @@ Dieses Kapitel folgt nach der Evaluation.
 
 % ============================ 10 METHODEN UND VERFAHREN ============================
 % HINWEIS (Schultheis): dieses Kapitel ZULETZT schreiben (Versionen am Ende fixieren).
-% Stand der Versionen: pom.xml im Repo (04.11.2026).
+% Stand der Versionen: pom.xml im Repo (22.12.2026, nach Umstieg auf Spring Boot 4.1).
 \chapter{Methoden und Verfahren}
 Dieses Kapitel wird zum Abschluss der Arbeit vervollständigt.
 \section{Vorgehen}
 \section{Eingesetzte Werkzeuge und Versionen}
-Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mit den Versionen, die zum Abgabezeitpunkt in der \texttt{pom.xml} des Projekts stehen.
+Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mit ihren Versionen. Java, Spring Boot, Bootstrap und Bootstrap Icons sind in der \texttt{pom.xml} des Projekts festgelegt. Die Versionen von Thymeleaf, H2 und JUnit Jupiter gibt die übergeordnete Projektdatei von Spring Boot vor; Maven ist in der genannten Version auf dem Entwicklungsrechner installiert.
 \begin{table}[!htb]
     \centering
     \begin{tabular}{lll}
@@ -1049,15 +1426,16 @@ Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mi
         Werkzeug / Bibliothek & Version & Zweck \\
         \midrule
         Java (OpenJDK) & 21 & Programmiersprache \\
-        Spring Boot & 3.5.16 & Backend-Framework \\
-        Thymeleaf & 3.1.5 & Server-seitiges Rendering \\
+        Spring Boot & 4.1.4 & Backend-Framework \\
+        Thymeleaf & 3.1.7 & Serverseitiges Rendering \\
         Bootstrap & 5.3.8 & Oberfläche \\
         Bootstrap Icons & 1.13.2 & Icons \\
-        H2 Database & 2.3.232 & lokale Datenbank \\
+        H2 Database & 2.4.240 & lokale Datenbank \\
+        JUnit Jupiter & 6.0.3 & automatisierte Tests \\
         Maven & 3.10.0 & Build \\
         \bottomrule
     \end{tabular}
-    \caption{Eingesetzte Werkzeuge und Bibliotheken mit Versionen (Stand 4. November 2026)}
+    \caption{Eingesetzte Werkzeuge und Bibliotheken mit Versionen (Stand 22. Dezember 2026)}
     \label{tab:versionen}
 \end{table}
 \section{Nachvollziehbarkeit}
@@ -1075,6 +1453,8 @@ Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mi
 % Kapitel ohne Nummer, sonst hiesse die Tabelle "10.1"
 \setcounter{table}{0}
 \renewcommand{\thetable}{K\arabic{table}}
+% hyperref braucht den eigenen Anker auch, sonst springt der Link auf Tabelle 10.1
+\renewcommand{\theHtable}{K\arabic{table}}
 Bei der Anfertigung dieser Arbeit wurden die KI-gestützten Sprachmodelle Claude (Anthropic) und ChatGPT (OpenAI) als Hilfsmittel eingesetzt. Sie dienten der sprachlichen Formulierung und Überarbeitung des Textes, der Strukturierung von Abschnitten, der Unterstützung beim Satz in LaTeX und bei der technischen Umsetzung der Abbildungen. Tabelle~\ref{tab:ki} fasst die Nutzung zusammen.
 
 Die inhaltliche Substanz der Arbeit stammt von den Verfassern: Das Dashboard wurde eigenständig konzipiert und implementiert, die Nutzerumfrage selbst durchgeführt und ausgewertet, und alle technischen Entscheidungen wurden selbst getroffen. Sämtliche fachlichen Aussagen, Quellen und Ergebnisse wurden eigenständig geprüft und werden inhaltlich verantwortet. KI-gestützte Werkzeuge wurden nicht zur Erzeugung von Daten oder Ergebnissen verwendet.
@@ -1096,6 +1476,7 @@ Die inhaltliche Substanz der Arbeit stammt von den Verfassern: Das Dashboard wur
 % ============================ ANHANG ============================
 \appendix
 \renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\theHtable}{\thechapter.\arabic{table}}
 \clearpage
 \chapter{Fragebogen der Online-Umfrage}
 Die Umfrage wurde mit Microsoft Forms erstellt und vom 9. bis 11. Oktober 2026 anonym durchgeführt. Die Skalenfragen verwenden fünf Stufen von 1 (unwichtig) bis 5 (sehr wichtig).
@@ -1117,12 +1498,12 @@ Die Umfrage wurde mit Microsoft Forms erstellt und vom 9. bis 11. Oktober 2026 a
 
 \clearpage
 \chapter{Rohdaten der Umfrage}
-Die Tabellen~\ref{tab:rohdaten} und \ref{tab:freitext} enthalten die anonymisierten Antworten der zwölf Teilnehmenden aus dem Export der Umfrage (Datei \texttt{Umfrage\_Rohdaten\_1-12.xlsx}). Die Spalten der Skalenfragen sind abgekürzt: RZ Reiseziele, TP Tagespläne, PL Packlisten, BU Budget, NO Notizen, VO Vokabeln, RP Reisephrasen, QZ Quiz, LF Lernfortschritt, OF Offline-Nutzung, DL Daten lokal.
+Die Tabellen~\ref{tab:rohdaten} und \ref{tab:freitext} enthalten die anonymisierten Antworten der zwölf Teilnehmenden aus dem Export der Umfrage (Datei \texttt{Umfrage\_Rohdaten\_1-12.xlsx}). Die Spalten der Skalenfragen sind abgekürzt: RZ Reiseziele, TP Tagespläne, PL Packlisten, BU Budget, NO Notizen, VO Vokabeln, RP Reisephrasen, QZ Quiz, LF Lernfortschritt, OF Offline-Nutzung, DL Daten lokal. Die Spalten Reisen, Lernen, Nutzen und Alter geben die Antworten auf die Fragen~1, 2, 9 und 12 wieder. Die Spalten RZ bis LF gehören zu Frage~6, OF zu Frage~7 und DL zu Frage~8. In Tabelle~\ref{tab:freitext} steht Apps für die Fragen~3 und 4, Kritik für Frage~5, Wunsch für Frage~10 und Länder für Frage~11.
 
 \begin{table}[!htb]
     \centering
     \footnotesize
-    \setlength{\tabcolsep}{3.5pt}
+    \setlength{\tabcolsep}{3pt}
     \begin{tabular}{rllccccccccccccl}
         \toprule
         ID & Reisen & Lernen & RZ & TP & PL & BU & NO & VO & RP & QZ & LF & OF & DL & Nutzen & Alter \\

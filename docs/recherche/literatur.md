@@ -42,12 +42,13 @@ Systematische Erhebung von Anforderungen: Interviews, Leitfaden, Fragebogen-Desi
 - KIT: Anforderungsmanagement. https://publikationen.bibliothek.kit.edu/1000028693/2225737
 - Dresing & Pehl: Praxisbuch Interview, Transkription und Analyse. Buch.
 
-## Im Bericht bereits verwendet (Stand 05.11.2026, 53 Quellen)
+## Im Bericht bereits verwendet (Stand 22.12.2026, 80 Quellen)
 Zitierweise: IEEE (numerisch, biblatex/biber), Bib liegt in `docs/bericht/main.tex`. Volltexte der Normen und der Springer-Kapitel liegen nicht im Repo (Lizenz), nur bei uns lokal. Alle DOIs über Crossref, alle URLs per Abruf geprüft.
 
 Normen und Standards
 - ISO/IEC 25010:2023 und DIN EN ISO 9241-11:2018, beide über Nautos (DHBW-Bibliothek) als Volltext.
 - ISO 9:1995 (Transliteration Kyrillisch). RFC 9110 (HTTP), RFC 6265 (Cookies), RFC 6762 (mDNS). OMG UML 2.5.1.
+- W3C Service Workers (Candidate Recommendation Draft vom 11.12.2026), Abschn. 6.1: Service Worker nur in sicheren Kontexten, also HTTPS.
 - DSGVO, Verordnung (EU) 2016/679 (EUR-Lex), Art. 5 Datenminimierung.
 
 Bücher und Buchkapitel
@@ -56,9 +57,10 @@ Bücher und Buchkapitel
 - Wexler/Shaffer/Cotgreave (2017): The Big Book of Dashboards, Wiley (O'Reilly Learning, Einleitung gelesen). Dashboard-Definition.
 - Few (2006): Information Dashboard Design, O'Reilly. Engere Dashboard-Definition, S. 34 (gelesen über die Leihbibliothek von archive.org, print auch in der DHBW-Bib).
 - Ebbinghaus (1885): Über das Gedächtnis, Volltext auf archive.org.
-- Leitner (1999): So lernt man lernen, Weltbild-Lizenzausgabe der Herder-Erstauflage 1972. Lernkartei S. 64, Regel für die fünf Fächer S. 71 (gelesen über die Leihbibliothek von archive.org).
+- Leitner (1999): So lernt man lernen, 27. Aufl., Weltbild-Lizenzausgabe der Herder-Erstauflage 1972. Lernkartei S. 64, Regel für die fünf Fächer S. 71 (gelesen über die Leihbibliothek von archive.org).
 - Ater (2017): Building Progressive Web Apps, O'Reilly (O'Reilly Learning, Kap. 2 gelesen). Service Worker, HTTPS-Pflicht. Ersetzt Liebel (2019), der nur print verfügbar ist.
 - Brooke (1996): SUS, A Quick and Dirty Usability Scale, in Usability Evaluation in Industry, Taylor & Francis.
+- Painter-Wakefield (2023): A Practical Introduction to Databases, Version 0.1.2, Runestone Academy (frei verfügbares Lehrbuch, CC BY-SA). Krähenfußnotation Abschn. 2.4.1, Abbildung auf Tabellen Abschn. 2.3. Bei Gelegenheit gegen ein Verlagslehrbuch tauschen.
 
 Zeitschriften und Konferenzen
 - Falcón/Arias (2024): Instrumental and Integrative Motivation in University Students, Revista Scientific 9(34).
@@ -66,6 +68,9 @@ Zeitschriften und Konferenzen
 - Karpicke/Roediger (2008): The Critical Importance of Retrieval for Learning, Science 319(5865). Abrufen schlägt Wiederlesen.
 - Nielsen/Molich (1990): Heuristic evaluation of user interfaces, CHI '90. Nielsen/Landauer (1993): A mathematical model of the finding of usability problems, CHI '93 (warum 5 Testnutzer).
 - Bangor/Kortum/Miller (2008): An Empirical Evaluation of the SUS, Int. J. Human-Computer Interaction 24(6). Vergleichswerte.
+- Bangor/Kortum/Miller (2009): Determining What Individual SUS Scores Mean, Journal of Usability Studies 4(3), S. 114-123. Adjektivskala von "Worst Imaginable" bis "Best Imaginable", Mittelwerte je Stufe S. 118 (Verlags-PDF, gelesen über die Wayback Machine, die Verlagsseite liefert es nicht mehr aus).
+- Bishop/Herron (2015): Use and Misuse of the Likert Item Responses and Other Ordinal Measures, Int. J. Exercise Science 8(3). Likert-Stufen sind ordinal.
+- Mircioiu/Atkinson (2017): A Comparison of Parametric and Non-Parametric Methods Applied to a Likert Scale, Pharmacy 5(2), Artikel 26. Mittelwerte führen bei genug Antworten zu denselben Aussagen.
 - Chen (1976): The entity-relationship model, ACM TODS 1(1). Likert (1932): A Technique for the Measurement of Attitudes, Archives of Psychology 140.
 
 Berichte und Behörden
@@ -74,12 +79,15 @@ Berichte und Behörden
 - Library of Congress: ALA-LC Romanization Tables Japanese. National Institute of Korean Language: Romanization of Korean.
 
 Offizielle Dokumentation (für Technik-Fakten)
-- Spring Boot Reference, Spring Framework Reference (Web MVC, Stereotypes), Thymeleaf, Bootstrap 5.3, WebJars, H2, Jakarta Persistence 3.1, Hibernate ORM, OpenJDK 21, Maven, Git, Raspberry Pi 5 (Produktseite + Remote-Access-Doku), MDN (PWA), Nielsen/NN/g (10 Heuristiken, 5 Users), SurveyCircle.
+- Spring Boot Reference, Spring Framework Reference (Web MVC, Stereotypes), Thymeleaf, Bootstrap 5.3, WebJars, H2, Jakarta Persistence 3.2, Hibernate ORM, OpenJDK 21, Maven, Git, Raspberry Pi 5 (Produktseite, Remote-Access-Doku, Raspberry Pi OS), MDN (PWA), Nielsen/NN/g (10 Heuristiken, 5 Users).
+- Für Kapitel 5 und 6 dazugekommen (22.12.2026): Spring Security (CSRF), Spring Data JPA (Query Methods), Spring Framework (Flash Attributes, MockMvc, Transaktionen im Test), Spring Boot (Testing), JUnit User Guide 6.0.3, GitHub Docs (Dependabot alerts), OWASP Top 10:2025 (A01 Broken Access Control, A03 Software Supply Chain Failures), OWASP (CSRF).
 - Agile Business Consortium: What is MoSCoW Prioritization? (DSDM-Seite mit den vier Klassen, ersetzt Clegg/Barker 1994, das nur per Fernleihe zu bekommen war).
 
 Marktanalyse
 - Preis- und App-Store-Seiten von Wanderlog, TripIt, Anki, LingoDeer, AdventureLog (siehe marktanalyse.md).
 
 ## Offen
-- Alle Quellen im Original gelesen (Stand 05.11.2026). Few und Leitner über archive.org, MoSCoW über die DSDM-Seite statt Clegg/Barker.
+- Alle Quellen im Original gelesen (Stand 22.12.2026). Few und Leitner über archive.org, MoSCoW über die DSDM-Seite statt Clegg/Barker.
+- Seitenangaben fehlen noch bei FUR 2026, Falcón/Arias, Ebbinghaus, CEFR, OMG UML und Cepeda et al., die kommen am Original dazu.
+- Lehrbücher für Softwaretest, Architektur und IT-Sicherheit fehlen noch als Grundlage für Kapitel 5 bis 7.
 - Blog-Quellen aus der Startliste oben werden nicht verwendet. Weitere Fachartikel kommen mit Kapitel 7 (Usability-Test) dazu.
