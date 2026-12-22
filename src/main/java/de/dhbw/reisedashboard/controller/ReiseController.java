@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -75,11 +76,18 @@ public class ReiseController {
                           @RequestParam BigDecimal budget,
                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startdatum,
                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate enddatum,
-                          HttpSession session) {
+                          HttpSession session, RedirectAttributes weiterleitung) {
         Sprache sprache = spracheRepository.findById(spracheId)
-                .orElseThrow(() -> new IllegalArgumentException("Sprache " + spracheId + " gibt es nicht."));
-        Reise reise = reiseService.reiseAnlegen(angemeldeter(session), sprache, ziel, land, budget, startdatum, enddatum);
-        return "redirect:/reisen/" + reise.getReiseID();
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        try {
+            Reise reise = reiseService.reiseAnlegen(angemeldeter(session), sprache, ziel, land, budget, startdatum, enddatum);
+            return "redirect:/reisen/" + reise.getReiseID();
+        } catch (IllegalArgumentException e) {
+            // Eingabe abgelehnt (leeres Ziel, Enddatum vor Startdatum, negatives Budget ...):
+            // zurueck aufs Formular, das die Meldung einmal anzeigt ("fehler").
+            weiterleitung.addFlashAttribute("fehler", e.getMessage());
+            return "redirect:/reisen/neu";
+        }
     }
 
     // Detailansicht mit Tagesplan, Budget und Packliste.
@@ -98,28 +106,48 @@ public class ReiseController {
     public String aktivitaet(@PathVariable Integer reiseId, HttpSession session,
                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate datum,
                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime uhrzeit,
-                             @RequestParam String titel) {
-        reiseService.aktivitaetHinzufuegen(eigeneReise(reiseId, session), datum, uhrzeit, titel);
+                             @RequestParam String titel, RedirectAttributes weiterleitung) {
+        try {
+            reiseService.aktivitaetHinzufuegen(eigeneReise(reiseId, session), datum, uhrzeit, titel);
+        } catch (IllegalArgumentException e) {
+            weiterleitung.addFlashAttribute("fehler", e.getMessage());
+        }
         return "redirect:/reisen/" + reiseId;
     }
 
     @PostMapping("/reisen/{reiseId}/ausgabe")
     public String ausgabe(@PathVariable Integer reiseId, HttpSession session,
                           @RequestParam String kategorie,
-                          @RequestParam BigDecimal betrag) {
-        reiseService.ausgabeHinzufuegen(eigeneReise(reiseId, session), kategorie, betrag);
+                          @RequestParam BigDecimal betrag, RedirectAttributes weiterleitung) {
+        try {
+            reiseService.ausgabeHinzufuegen(eigeneReise(reiseId, session), kategorie, betrag);
+        } catch (IllegalArgumentException e) {
+            weiterleitung.addFlashAttribute("fehler", e.getMessage());
+        }
         return "redirect:/reisen/" + reiseId;
     }
 
     @PostMapping("/reisen/{reiseId}/packliste")
-    public String packeintrag(@PathVariable Integer reiseId, HttpSession session, @RequestParam String bezeichnung) {
-        reiseService.packeintragHinzufuegen(eigeneReise(reiseId, session), bezeichnung);
+    public String packeintrag(@PathVariable Integer reiseId, HttpSession session, @RequestParam String bezeichnung,
+                              RedirectAttributes weiterleitung) {
+        try {
+            reiseService.packeintragHinzufuegen(eigeneReise(reiseId, session), bezeichnung);
+        } catch (IllegalArgumentException e) {
+            weiterleitung.addFlashAttribute("fehler", e.getMessage());
+        }
         return "redirect:/reisen/" + reiseId;
     }
 
     @PostMapping("/reisen/{reiseId}/packliste/{packeintragId}/umschalten")
     public String packeintragUmschalten(@PathVariable Integer reiseId, @PathVariable Integer packeintragId, HttpSession session) {
-        reiseService.packeintragUmschalten(eigeneReise(reiseId, session), packeintragId);
+        Reise reise = eigeneReise(reiseId, session);
+        // Unbekannter Eintrag oder einer aus einer anderen Reise: wie bei den Notizen 404,
+        // sonst kaeme hier ein 500er raus.
+        try {
+            reiseService.packeintragUmschalten(reise, packeintragId);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         return "redirect:/reisen/" + reiseId;
     }
 }

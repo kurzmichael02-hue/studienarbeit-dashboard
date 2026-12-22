@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -44,18 +45,22 @@ public class ReiseService {
     }
 
     /**
-     * Legt eine neue Reise an. Prueft vorher, dass das Enddatum nicht vor dem Startdatum
-     * liegt und das Budget nicht negativ ist, sonst speichert die Datenbank Unsinn.
+     * Legt eine neue Reise an. Prueft vorher, dass Ziel und Land ausgefuellt sind, das Enddatum
+     * nicht vor dem Startdatum liegt und das Budget nicht negativ ist, sonst speichert die
+     * Datenbank Unsinn.
      */
     @Transactional
     public Reise reiseAnlegen(Benutzer benutzer, Sprache sprache, String ziel, String land,
                               BigDecimal budget, LocalDate startdatum, LocalDate enddatum) {
+        ziel = Eingabe.pflichttext(ziel, "Das Ziel");
+        land = Eingabe.pflichttext(land, "Das Land");
         if (enddatum.isBefore(startdatum)) {
             throw new IllegalArgumentException("Das Enddatum liegt vor dem Startdatum.");
         }
         if (budget.signum() < 0) {
             throw new IllegalArgumentException("Das Budget darf nicht negativ sein.");
         }
+        pruefeBetragsgroesse(budget);
         Reise reise = new Reise(benutzer, sprache, ziel, budget, land, startdatum, enddatum);
         return reiseRepository.save(reise);
     }
@@ -63,12 +68,6 @@ public class ReiseService {
     // Alle Reisen eines Benutzers, die naechste zuerst.
     public List<Reise> reisenVonBenutzer(Benutzer benutzer) {
         return reiseRepository.findByBenutzerOrderByStartdatumAsc(benutzer);
-    }
-
-    // Eine Reise anhand ihrer ID, oder Fehler wenn es sie nicht gibt.
-    public Reise reiseFinden(Integer reiseID) {
-        return reiseRepository.findById(reiseID)
-                .orElseThrow(() -> new IllegalArgumentException("Reise " + reiseID + " gibt es nicht."));
     }
 
     // Eine Reise, aber nur wenn sie dem Benutzer gehoert. Leer, wenn es sie nicht gibt oder sie
@@ -84,6 +83,10 @@ public class ReiseService {
 
     @Transactional
     public Aktivitaet aktivitaetHinzufuegen(Reise reise, LocalDate datum, LocalTime uhrzeit, String titel) {
+        titel = Eingabe.pflichttext(titel, "Der Titel");
+        if (datum.isBefore(reise.getStartdatum()) || datum.isAfter(reise.getEnddatum())) {
+            throw new IllegalArgumentException("Die Aktivität liegt außerhalb des Reisezeitraums.");
+        }
         return aktivitaetRepository.save(new Aktivitaet(reise, datum, uhrzeit, titel));
     }
 
@@ -94,9 +97,11 @@ public class ReiseService {
 
     @Transactional
     public Ausgabe ausgabeHinzufuegen(Reise reise, String kategorie, BigDecimal betrag) {
+        kategorie = Eingabe.pflichttext(kategorie, "Die Kategorie");
         if (betrag.signum() < 0) {
             throw new IllegalArgumentException("Ein Ausgabenbetrag darf nicht negativ sein.");
         }
+        pruefeBetragsgroesse(betrag);
         return ausgabeRepository.save(new Ausgabe(reise, kategorie, betrag, LocalDateTime.now()));
     }
 
@@ -117,6 +122,7 @@ public class ReiseService {
 
     @Transactional
     public Packliste packeintragHinzufuegen(Reise reise, String bezeichnung) {
+        bezeichnung = Eingabe.pflichttext(bezeichnung, "Die Bezeichnung");
         return packlisteRepository.save(new Packliste(reise, bezeichnung, false));
     }
 
@@ -128,5 +134,15 @@ public class ReiseService {
                 .orElseThrow(() -> new IllegalArgumentException("Packeintrag " + packeintragID + " gibt es in dieser Reise nicht."));
         eintrag.setErledigt(!eintrag.getErledigt());
         packlisteRepository.save(eintrag);
+    }
+
+    // Budget und Ausgaben liegen in NUMERIC(12,2)-Spalten, also hoechstens 10 Stellen vor dem
+    // Komma. Gerundet wird vor dem Zaehlen, weil 9999999999,999 beim Speichern auf elf Stellen
+    // aufrunden wuerde.
+    private void pruefeBetragsgroesse(BigDecimal betrag) {
+        BigDecimal gerundet = betrag.setScale(2, RoundingMode.HALF_UP);
+        if (gerundet.precision() - gerundet.scale() > 10) {
+            throw new IllegalArgumentException("Der Betrag ist zu groß.");
+        }
     }
 }

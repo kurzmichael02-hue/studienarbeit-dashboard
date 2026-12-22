@@ -28,10 +28,7 @@ public class NotizenService {
 
     @Transactional
     public Notizen hinzufuegen(Benutzer benutzer, String inhalt) {
-        if (inhalt == null || inhalt.isBlank()) {
-            throw new IllegalArgumentException("Eine Notiz darf nicht leer sein.");
-        }
-        return notizenRepository.save(new Notizen(benutzer, inhalt));
+        return notizenRepository.save(new Notizen(benutzer, Eingabe.pflichttext(inhalt, "Eine Notiz")));
     }
 
     // Loescht eine Notiz, aber nur wenn sie dem Benutzer gehoert.

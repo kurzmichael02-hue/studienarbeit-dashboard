@@ -10,13 +10,15 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Legt beim ersten Start ein paar Startdaten an, damit die App nicht leer ist: drei Sprachen
  * (Russisch, Japanisch, Koreanisch) mit je einer Lektion aus Reise-Grundwoertern. Laeuft nur,
  * wenn noch keine Sprache in der Datenbank steht, damit sich bei jedem Neustart nichts verdoppelt.
- * Die Umschrift folgt den Systemen, die auch der Bericht nennt (ISO 9, Hepburn, Revised Romanization).
+ * Die Umschrift orientiert sich an ISO 9, Hepburn und Revised Romanization, schreibt aber ohne
+ * diakritische Zeichen (zh, ou) und einzelne Woerter lautnah (Jeda).
  */
 @Component
 public class Startdaten implements ApplicationRunner {
@@ -99,7 +101,7 @@ public class Startdaten implements ApplicationRunner {
     private void lektionMit(String spracheName, String lektionName, String[][] woerter) {
         Sprache sprache = spracheRepository.save(new Sprache(spracheName));
         Lektion lektion = lektionRepository.save(new Lektion(sprache, lektionName));
-        List<Vokabel> vokabeln = new java.util.ArrayList<>();
+        List<Vokabel> vokabeln = new ArrayList<>();
         for (String[] w : woerter) {
             vokabeln.add(new Vokabel(lektion, w[0], w[1], w[2]));
         }
