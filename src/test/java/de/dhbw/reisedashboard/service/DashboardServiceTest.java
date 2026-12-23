@@ -1,5 +1,6 @@
 package de.dhbw.reisedashboard.service;
 
+import de.dhbw.reisedashboard.StellbareUhr;
 import de.dhbw.reisedashboard.model.Benutzer;
 import de.dhbw.reisedashboard.model.Lektion;
 import de.dhbw.reisedashboard.model.Reise;
@@ -9,6 +10,7 @@ import de.dhbw.reisedashboard.repository.BenutzerRepository;
 import de.dhbw.reisedashboard.repository.LektionRepository;
 import de.dhbw.reisedashboard.repository.SpracheRepository;
 import de.dhbw.reisedashboard.repository.VokabelRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Prueft, dass das Dashboard die richtigen Zahlen liefert: nur anstehende Reisen samt Budget, der
- * Packlisten-Fortschritt in Prozent und der je Sprache gezaehlte Lernfortschritt.
+ * Packlisten-Fortschritt in Prozent, der je Sprache gezaehlte Lernfortschritt und die Zahl der
+ * heute faelligen Vokabeln.
  */
 @SpringBootTest
 @Transactional
@@ -42,6 +45,8 @@ class DashboardServiceTest {
     private LektionRepository lektionRepository;
     @Autowired
     private VokabelRepository vokabelRepository;
+    @Autowired
+    private StellbareUhr uhr;
 
     private Benutzer benutzer;
     private Sprache sprache;
@@ -50,6 +55,11 @@ class DashboardServiceTest {
     void anlegen() {
         benutzer = benutzerRepository.save(new Benutzer("Michael", "Kurz", 0));
         sprache = spracheRepository.save(new Sprache("Testsprache"));
+    }
+
+    @AfterEach
+    void uhrZuruecksetzen() {
+        uhr.zuruecksetzen();
     }
 
     @Test
@@ -98,5 +108,24 @@ class DashboardServiceTest {
         assertEquals(1, fortschritt.geuebt());
         assertEquals(2, fortschritt.gesamt());
         assertEquals(50, fortschritt.prozent());
+    }
+
+    @Test
+    void faelligeHeuteSinktNachDemUebenUndSteigtWennDiePauseUmIst() {
+        uhr.stelleAuf(LocalDate.of(2027, 3, 1));
+        Lektion lektion = lektionRepository.save(new Lektion(sprache, "Testlektion"));
+        Vokabel erste = vokabelRepository.save(new Vokabel(lektion, "Hallo", "Privet", "Privet"));
+        vokabelRepository.save(new Vokabel(lektion, "Danke", "Spasibo", "Spasibo"));
+        // Die Startdaten bringen eigene, nie geuebte Vokabeln mit, deshalb zaehlt der Test relativ.
+        int vorher = dashboardService.fuer(benutzer).faelligeHeute();
+
+        vokabelService.beantworten(benutzer, erste, true); // jetzt Fach 2, drei Tage Pause
+        assertEquals(vorher - 1, dashboardService.fuer(benutzer).faelligeHeute());
+
+        uhr.tageWeiter(2);
+        assertEquals(vorher - 1, dashboardService.fuer(benutzer).faelligeHeute());
+
+        uhr.tageWeiter(1);
+        assertEquals(vorher, dashboardService.fuer(benutzer).faelligeHeute());
     }
 }

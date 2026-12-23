@@ -9,6 +9,7 @@ import de.dhbw.reisedashboard.repository.VokabelRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,11 +29,13 @@ public class VokabelService {
 
     private final VokabelRepository vokabelRepository;
     private final LernfortschrittRepository lernfortschrittRepository;
+    private final Clock uhr;
 
     public VokabelService(VokabelRepository vokabelRepository,
-                          LernfortschrittRepository lernfortschrittRepository) {
+                          LernfortschrittRepository lernfortschrittRepository, Clock uhr) {
         this.vokabelRepository = vokabelRepository;
         this.lernfortschrittRepository = lernfortschrittRepository;
+        this.uhr = uhr;
     }
 
     // Alle Vokabeln einer Lektion.
@@ -45,18 +48,12 @@ public class VokabelService {
      * hat, plus die, deren Wiederholungsabstand abgelaufen ist.
      */
     public List<Vokabel> faelligeVokabeln(Benutzer benutzer, Lektion lektion) {
-        LocalDate heute = LocalDate.now();
+        LocalDate heute = LocalDate.now(uhr);
         List<Vokabel> faellig = new ArrayList<>();
         for (Vokabel vokabel : vokabelRepository.findByLektion(lektion)) {
             Lernfortschritt fortschritt = lernfortschrittRepository
                     .findByBenutzerAndVokabel(benutzer, vokabel).orElse(null);
-            if (fortschritt == null) {
-                faellig.add(vokabel);
-                continue;
-            }
-            int fach = fachAus(fortschritt);
-            LocalDate termin = Wiederholung.faelligAb(fach, fortschritt.getLetzteUebung().toLocalDate());
-            if (Wiederholung.istFaellig(termin, heute)) {
+            if (istFaellig(fortschritt, heute)) {
                 faellig.add(vokabel);
             }
         }
@@ -66,22 +63,40 @@ public class VokabelService {
     /**
      * Verarbeitet die Antwort auf eine Vokabel. Richtig = ein Fach hoeher (laengere Pause),
      * falsch = zurueck in Fach 1. Legt den Lernfortschritt beim ersten Mal an.
+     *
+     * Gewertet wird nur, wenn die Karte heute faellig ist. Sonst schiebt ein Doppelklick oder
+     * "zurueck und noch einmal senden" eine Karte an einem Tag bis in Fach 5, obwohl sie nur
+     * einmal gewusst wurde. Eine nicht faellige Karte bleibt unveraendert.
      */
     @Transactional
     public void beantworten(Benutzer benutzer, Vokabel vokabel, boolean richtig) {
+        LocalDateTime jetzt = LocalDateTime.now(uhr);
         Lernfortschritt fortschritt = lernfortschrittRepository
                 .findByBenutzerAndVokabel(benutzer, vokabel).orElse(null);
+        if (!istFaellig(fortschritt, jetzt.toLocalDate())) {
+            return;
+        }
         int aktuellesFach = fortschritt == null ? Wiederholung.ERSTES_FACH : fachAus(fortschritt);
         int neuesFach = Wiederholung.naechstesFach(aktuellesFach, richtig);
 
         if (fortschritt == null) {
-            fortschritt = new Lernfortschritt(benutzer, vokabel, String.valueOf(neuesFach), 1, LocalDateTime.now());
+            fortschritt = new Lernfortschritt(benutzer, vokabel, String.valueOf(neuesFach), 1, jetzt);
         } else {
             fortschritt.setStatus(String.valueOf(neuesFach));
             fortschritt.setWiederholungen(fortschritt.getWiederholungen() + 1);
-            fortschritt.setLetzteUebung(LocalDateTime.now());
+            fortschritt.setLetzteUebung(jetzt);
         }
         lernfortschrittRepository.save(fortschritt);
+    }
+
+    // Eine Vokabel ohne Lernfortschritt wurde noch nie geuebt und ist immer faellig. Sonst
+    // entscheidet der Abstand des Fachs, in dem sie liegt, gerechnet ab dem letzten Ueben.
+    private boolean istFaellig(Lernfortschritt fortschritt, LocalDate heute) {
+        if (fortschritt == null) {
+            return true;
+        }
+        LocalDate termin = Wiederholung.faelligAb(fachAus(fortschritt), fortschritt.getLetzteUebung().toLocalDate());
+        return Wiederholung.istFaellig(termin, heute);
     }
 
     // Liest das Fach aus dem status-Feld. Faellt auf Fach 1 zurueck, falls dort mal etwas

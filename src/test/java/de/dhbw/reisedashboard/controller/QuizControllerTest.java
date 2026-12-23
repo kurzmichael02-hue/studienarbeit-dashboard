@@ -3,10 +3,12 @@ package de.dhbw.reisedashboard.controller;
 import de.dhbw.reisedashboard.config.LoginInterceptor;
 import de.dhbw.reisedashboard.model.Benutzer;
 import de.dhbw.reisedashboard.model.Lektion;
+import de.dhbw.reisedashboard.model.Quiz;
 import de.dhbw.reisedashboard.model.Sprache;
 import de.dhbw.reisedashboard.model.Vokabel;
 import de.dhbw.reisedashboard.repository.BenutzerRepository;
 import de.dhbw.reisedashboard.repository.LektionRepository;
+import de.dhbw.reisedashboard.repository.QuizRepository;
 import de.dhbw.reisedashboard.repository.SpracheRepository;
 import de.dhbw.reisedashboard.repository.VokabelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,15 +20,18 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Prueft die Wege des QuizControllers: ohne Login kein Zugriff, und ein abgeschicktes Quiz leitet zum
- * Ergebnis. Die GET-Ansichten werden nicht gerendert, weil die Templates (Schayans Teil) noch fehlen.
+ * Prueft die Wege des QuizControllers: ohne Login kein Zugriff, ein abgeschicktes Quiz leitet zum
+ * Ergebnis, und die Antworten kommen ueber die Felder "antwort_<vokabelID>" bei der richtigen Frage
+ * an. Die GET-Ansichten werden nicht gerendert, weil die Templates (Schayans Teil) noch fehlen.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -43,19 +48,43 @@ class QuizControllerTest {
     private LektionRepository lektionRepository;
     @Autowired
     private VokabelRepository vokabelRepository;
+    @Autowired
+    private QuizRepository quizRepository;
 
     private MockHttpSession session;
+    private Benutzer benutzer;
+    private Sprache sprache;
     private Lektion lektion;
-    private Vokabel vokabel;
+    private Vokabel hallo;
+    private Vokabel danke;
+    private Vokabel jaBitte;
 
     @BeforeEach
     void anlegen() {
-        Benutzer benutzer = benutzerRepository.save(new Benutzer("Michael", "Kurz", 0));
-        Sprache sprache = spracheRepository.save(new Sprache("Testsprache"));
+        benutzer = benutzerRepository.save(new Benutzer("Michael", "Kurz", 0));
+        sprache = spracheRepository.save(new Sprache("Testsprache"));
         lektion = lektionRepository.save(new Lektion(sprache, "Testlektion"));
-        vokabel = vokabelRepository.save(new Vokabel(lektion, "Hallo", "Privet", "Privet"));
-        session = new MockHttpSession();
-        session.setAttribute(LoginInterceptor.SESSION_BENUTZER, benutzer.getBenutzerID());
+        hallo = vokabelRepository.save(new Vokabel(lektion, "Hallo", "Privet", "Privet"));
+        danke = vokabelRepository.save(new Vokabel(lektion, "Danke", "Spasibo", "Spasibo"));
+        jaBitte = vokabelRepository.save(new Vokabel(lektion, "Ja, bitte", "Da, pozhalujsta", "Da, pozhalujsta"));
+        session = sessionVon(benutzer);
+    }
+
+    private MockHttpSession sessionVon(Benutzer profil) {
+        MockHttpSession neu = new MockHttpSession();
+        neu.setAttribute(LoginInterceptor.SESSION_BENUTZER, profil.getBenutzerID());
+        return neu;
+    }
+
+    private String feld(Vokabel vokabel) {
+        return "antwort_" + vokabel.getVokabelID();
+    }
+
+    // Die eine Quiz-Runde, die der Test gerade abgeschickt hat.
+    private Quiz gespeichertesQuiz() {
+        List<Quiz> runden = quizRepository.findByBenutzerOrderByDatumDesc(benutzer);
+        assertEquals(1, runden.size());
+        return runden.get(0);
     }
 
     @Test
@@ -76,9 +105,78 @@ class QuizControllerTest {
     void abgeschicktesQuizLeitetZumErgebnis() throws Exception {
         mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID())
                         .session(session)
-                        .param("vokabelId", String.valueOf(vokabel.getVokabelID()))
-                        .param("antwort", "Hallo"))
+                        .param(feld(hallo), "Hallo")
+                        .param(feld(danke), "Danke")
+                        .param(feld(jaBitte), "Ja, bitte"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("/quiz/ergebnis/*"));
+                .andExpect(redirectedUrl("/quiz/ergebnis/" + gespeichertesQuiz().getQuizID()));
+
+        assertEquals(3, gespeichertesQuiz().getPunkte());
+        assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void ausgelasseneFrageVerschiebtDieAnderenAntwortenNicht() throws Exception {
+        // Die erste Frage bleibt offen, der Browser schickt ihr Feld dann gar nicht mit.
+        mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID())
+                        .session(session)
+                        .param(feld(danke), "Danke")
+                        .param(feld(jaBitte), "Ja, bitte"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(2, gespeichertesQuiz().getPunkte());
+        assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void antwortMitKommaWirdRichtigGewertet() throws Exception {
+        mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID())
+                        .session(session)
+                        .param(feld(jaBitte), "Ja, bitte"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(1, gespeichertesQuiz().getPunkte());
+        assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void abgabeOhneAntwortenGibtNullVonAllenFragen() throws Exception {
+        mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID()).session(session))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(0, gespeichertesQuiz().getPunkte());
+        assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void antwortZuFremderVokabelWirdIgnoriert() throws Exception {
+        Lektion andereLektion = lektionRepository.save(new Lektion(sprache, "Andere Lektion"));
+        Vokabel fremd = vokabelRepository.save(new Vokabel(andereLektion, "Wasser", "Voda", "Voda"));
+
+        mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID())
+                        .session(session)
+                        .param(feld(hallo), "Hallo")
+                        .param(feld(fremd), "Wasser")
+                        .param("antwort_999999", "Hallo")
+                        .param("antwort_abc", "Hallo"))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(1, gespeichertesQuiz().getPunkte());
+        assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void fremdesQuizErgebnisGibtVierNullVier() throws Exception {
+        Quiz quiz = quizRepository.save(new Quiz(benutzer, lektion, 2, 3));
+        Benutzer anderer = benutzerRepository.save(new Benutzer("Schayan", "Goudarzi", 0));
+
+        mockMvc.perform(get("/quiz/ergebnis/" + quiz.getQuizID()).session(sessionVon(anderer)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unbekanntesQuizErgebnisGibtVierNullVier() throws Exception {
+        mockMvc.perform(get("/quiz/ergebnis/999999").session(session))
+                .andExpect(status().isNotFound());
     }
 }

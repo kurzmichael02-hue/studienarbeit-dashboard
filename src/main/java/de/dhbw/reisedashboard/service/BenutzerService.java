@@ -42,6 +42,8 @@ public class BenutzerService {
      */
     @Transactional
     public Benutzer anlegen(String vorname, String nachname) {
+        vorname = Eingabe.pflichttext(vorname, "Der Vorname");
+        nachname = Eingabe.pflichttext(nachname, "Der Nachname");
         return benutzerRepository.save(new Benutzer(vorname, nachname, 0));
     }
 

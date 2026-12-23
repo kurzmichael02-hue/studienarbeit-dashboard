@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Der Quiz-Teil: aus den Vokabeln einer Lektion Multiple-Choice-Fragen bauen, die Antworten
@@ -54,8 +55,15 @@ public class QuizService {
         Collections.shuffle(vokabeln);
         List<QuizFrage> fragen = new ArrayList<>();
         for (Vokabel vokabel : vokabeln) {
-            List<String> ablenker = new ArrayList<>(alleBedeutungen);
-            ablenker.remove(vokabel.getDeutsch());
+            // Ablenker sind die anderen Bedeutungen der Lektion. Die richtige selbst und doppelte
+            // fliegen raus, sonst stuende dieselbe Antwort zweimal zur Auswahl (zwei Vokabeln
+            // koennen dieselbe deutsche Bedeutung haben).
+            List<String> ablenker = new ArrayList<>();
+            for (String bedeutung : alleBedeutungen) {
+                if (!bedeutung.equalsIgnoreCase(vokabel.getDeutsch()) && !ablenker.contains(bedeutung)) {
+                    ablenker.add(bedeutung);
+                }
+            }
             Collections.shuffle(ablenker);
 
             List<String> optionen = new ArrayList<>();
@@ -79,22 +87,34 @@ public class QuizService {
      * Vokabel-Id auf die gewaehlte deutsche Bedeutung ab. Fuer jede Vokabel wird gegen die Datenbank
      * geprueft; jede richtige Antwort ist ein Punkt. Die Punkte kommen auf den Rang des Benutzers.
      *
+     * Gezaehlt werden die Vokabeln der Lektion, also genau die Fragen, die {@link #fragen} stellt.
+     * Eine Frage ohne Antwort ist damit falsch, und Antworten zu Vokabeln anderer Lektionen fallen
+     * weg. Wuerde die Zahl der Fragen aus den abgegebenen Antworten kommen, ergaebe ein Formular
+     * mit nur einer (richtigen) Antwort "1 von 1".
+     *
      * @return das gespeicherte Quiz-Ergebnis.
      */
     @Transactional
     public Quiz auswerten(Benutzer benutzer, Lektion lektion, Map<Integer, String> antworten) {
+        List<Vokabel> vokabeln = vokabelRepository.findByLektion(lektion);
         int punkte = 0;
-        for (Vokabel vokabel : vokabelRepository.findByLektion(lektion)) {
+        for (Vokabel vokabel : vokabeln) {
             String gewaehlt = antworten.get(vokabel.getVokabelID());
             if (gewaehlt != null && gewaehlt.trim().equalsIgnoreCase(vokabel.getDeutsch())) {
                 punkte++;
             }
         }
 
-        Quiz quiz = quizRepository.save(new Quiz(benutzer, lektion, punkte, antworten.size()));
+        Quiz quiz = quizRepository.save(new Quiz(benutzer, lektion, punkte, vokabeln.size()));
         benutzer.setRang(benutzer.getRang() + punkte);
         benutzerRepository.save(benutzer);
         return quiz;
+    }
+
+    // Eine Quiz-Runde, aber nur wenn sie dem Benutzer gehoert. Leer, wenn es sie nicht gibt oder
+    // sie einem anderen Profil gehoert; der Controller macht daraus ein 404.
+    public Optional<Quiz> ergebnisFuerBenutzer(Integer quizID, Benutzer benutzer) {
+        return quizRepository.findByQuizIDAndBenutzer(quizID, benutzer);
     }
 
     // Die Highscore-Liste: alle Profile nach Rang absteigend.

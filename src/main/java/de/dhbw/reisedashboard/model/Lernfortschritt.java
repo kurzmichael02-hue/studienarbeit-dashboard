@@ -26,19 +26,13 @@ public class Lernfortschritt {
     @Column(nullable = false)
     private Integer wiederholungen;
 
+    // Setzt der VokabelService bei jeder gewerteten Antwort. Bewusst kein @PrePersist/@PreUpdate:
+    // das wuerde das Datum immer auf die Systemzeit ueberschreiben, und die Faelligkeit nach
+    // N Tagen liesse sich nicht mehr testen.
     @Column(nullable = false)
     private LocalDateTime letzteUebung;
 
-    @PrePersist 
-    public void vordemSpeichern(){
-        letzteUebung = LocalDateTime.now();
-    }
-    @PreUpdate 
-    public void vordemAktualisieren(){
-        letzteUebung = LocalDateTime.now();
-    }
 
-    
     public Lernfortschritt(){
 
     }

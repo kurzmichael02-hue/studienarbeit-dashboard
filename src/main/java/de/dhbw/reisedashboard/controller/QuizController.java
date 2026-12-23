@@ -4,9 +4,10 @@ import de.dhbw.reisedashboard.model.Benutzer;
 import de.dhbw.reisedashboard.model.Lektion;
 import de.dhbw.reisedashboard.model.Quiz;
 import de.dhbw.reisedashboard.model.Sprache;
+import de.dhbw.reisedashboard.model.Vokabel;
 import de.dhbw.reisedashboard.repository.LektionRepository;
-import de.dhbw.reisedashboard.repository.QuizRepository;
 import de.dhbw.reisedashboard.repository.SpracheRepository;
+import de.dhbw.reisedashboard.repository.VokabelRepository;
 import de.dhbw.reisedashboard.service.BenutzerService;
 import de.dhbw.reisedashboard.service.QuizService;
 import jakarta.servlet.http.HttpSession;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,20 +31,23 @@ import java.util.Map;
 @Controller
 public class QuizController {
 
+    // Name des Formularfelds einer Antwort, dahinter haengt die Vokabel-Id: antwort_17.
+    private static final String ANTWORT_FELD = "antwort_";
+
     private final QuizService quizService;
     private final BenutzerService benutzerService;
     private final SpracheRepository spracheRepository;
     private final LektionRepository lektionRepository;
-    private final QuizRepository quizRepository;
+    private final VokabelRepository vokabelRepository;
 
     public QuizController(QuizService quizService, BenutzerService benutzerService,
                           SpracheRepository spracheRepository, LektionRepository lektionRepository,
-                          QuizRepository quizRepository) {
+                          VokabelRepository vokabelRepository) {
         this.quizService = quizService;
         this.benutzerService = benutzerService;
         this.spracheRepository = spracheRepository;
         this.lektionRepository = lektionRepository;
-        this.quizRepository = quizRepository;
+        this.vokabelRepository = vokabelRepository;
     }
 
     private Benutzer angemeldeter(HttpSession session) {
@@ -78,19 +81,20 @@ public class QuizController {
         return "quiz";
     }
 
-    // Antworten auswerten und zum Ergebnis weiterleiten. Das Formular schickt zwei gleich lange
-    // Listen: zu jeder vokabelId die gewaehlte Antwort an derselben Position.
+    // Antworten auswerten und zum Ergebnis weiterleiten. Jede Frage schickt ihre Antwort in einem
+    // eigenen Feld "antwort_<vokabelID>". Zwei parallele Listen (Ids und Antworten) gehen nicht:
+    // der Browser laesst eine nicht beantwortete Frage einfach weg, dann verrutschen alle
+    // folgenden Antworten um eine Stelle. Welche Fragen es gibt, bestimmt die Lektion in der
+    // Datenbank und nicht das Formular.
     @PostMapping("/quiz/lektion/{lektionId}")
-    public String auswerten(@PathVariable Integer lektionId,
-                            @RequestParam(name = "vokabelId", required = false) List<Integer> vokabelIds,
-                            @RequestParam(name = "antwort", required = false) List<String> antwortenListe,
+    public String auswerten(@PathVariable Integer lektionId, @RequestParam Map<String, String> felder,
                             HttpSession session) {
         Lektion lektion = lektion(lektionId);
         Map<Integer, String> antworten = new LinkedHashMap<>();
-        if (vokabelIds != null) {
-            for (int i = 0; i < vokabelIds.size(); i++) {
-                String antwort = antwortenListe != null && i < antwortenListe.size() ? antwortenListe.get(i) : "";
-                antworten.put(vokabelIds.get(i), antwort);
+        for (Vokabel vokabel : vokabelRepository.findByLektion(lektion)) {
+            String antwort = felder.get(ANTWORT_FELD + vokabel.getVokabelID());
+            if (antwort != null) {
+                antworten.put(vokabel.getVokabelID(), antwort);
             }
         }
         Quiz quiz = quizService.auswerten(angemeldeter(session), lektion, antworten);
@@ -100,11 +104,8 @@ public class QuizController {
     // Das Ergebnis einer Quiz-Runde, aber nur die eigene (sonst 404 ueber die URL).
     @GetMapping("/quiz/ergebnis/{quizId}")
     public String ergebnis(@PathVariable Integer quizId, HttpSession session, Model model) {
-        Quiz quiz = quizRepository.findById(quizId)
+        Quiz quiz = quizService.ergebnisFuerBenutzer(quizId, angemeldeter(session))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!quiz.getBenutzer().getBenutzerID().equals(angemeldeter(session).getBenutzerID())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
         model.addAttribute("quiz", quiz);
         return "quiz-ergebnis";
     }

@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,16 @@ class QuizServiceTest {
     }
 
     @Test
+    void gleicheBedeutungStehtNieZweimalZurAuswahl() {
+        // Zwei Vokabeln mit derselben deutschen Bedeutung in einer Lektion.
+        vokabelRepository.save(new Vokabel(lektion, "Hallo", "Zdravstvujte", "Zdravstvujte"));
+
+        for (QuizFrage frage : quizService.fragen(lektion)) {
+            assertEquals(frage.optionen().size(), new HashSet<>(frage.optionen()).size());
+        }
+    }
+
+    @Test
     void alleRichtigGibtVollePunkteUndErhoehtDenRang() {
         Map<Integer, String> antworten = new LinkedHashMap<>();
         for (Vokabel vokabel : vokabeln) {
@@ -93,11 +104,64 @@ class QuizServiceTest {
         antworten.put(vokabeln.get(0).getVokabelID(), vokabeln.get(0).getDeutsch());
         antworten.put(vokabeln.get(1).getVokabelID(), "voelliger quatsch");
         antworten.put(vokabeln.get(2).getVokabelID(), vokabeln.get(2).getDeutsch());
+        antworten.put(vokabeln.get(3).getVokabelID(), vokabeln.get(3).getDeutsch());
 
         Quiz quiz = quizService.auswerten(benutzer, lektion, antworten);
 
-        assertEquals(2, quiz.getPunkte());
-        assertEquals(3, quiz.getAnzahlFragen());
+        assertEquals(3, quiz.getPunkte());
+        assertEquals(4, quiz.getAnzahlFragen());
+    }
+
+    @Test
+    void nichtBeantworteteFrageZaehltAlsFalsch() {
+        // Die erste Frage bleibt offen, die anderen drei sind richtig.
+        Map<Integer, String> antworten = new LinkedHashMap<>();
+        for (Vokabel vokabel : vokabeln.subList(1, 4)) {
+            antworten.put(vokabel.getVokabelID(), vokabel.getDeutsch());
+        }
+
+        Quiz quiz = quizService.auswerten(benutzer, lektion, antworten);
+
+        assertEquals(3, quiz.getPunkte());
+        assertEquals(4, quiz.getAnzahlFragen());
+    }
+
+    @Test
+    void abgabeOhneAntwortenGibtNullVonAllenFragen() {
+        Quiz quiz = quizService.auswerten(benutzer, lektion, new LinkedHashMap<>());
+
+        assertEquals(0, quiz.getPunkte());
+        assertEquals(quizService.fragen(lektion).size(), quiz.getAnzahlFragen());
+        assertEquals(4, quiz.getAnzahlFragen());
+        assertEquals(0, benutzerRepository.findById(benutzer.getBenutzerID()).orElseThrow().getRang());
+    }
+
+    @Test
+    void antwortZuFremderVokabelWirdIgnoriert() {
+        Lektion andereLektion = lektionRepository.save(new Lektion(lektion.getSprache(), "Andere Lektion"));
+        Vokabel fremd = vokabelRepository.save(new Vokabel(andereLektion, "Wasser", "Voda", "Voda"));
+
+        Map<Integer, String> antworten = new LinkedHashMap<>();
+        antworten.put(vokabeln.get(0).getVokabelID(), vokabeln.get(0).getDeutsch());
+        antworten.put(fremd.getVokabelID(), fremd.getDeutsch());
+
+        Quiz quiz = quizService.auswerten(benutzer, lektion, antworten);
+
+        assertEquals(1, quiz.getPunkte());
+        assertEquals(4, quiz.getAnzahlFragen());
+    }
+
+    @Test
+    void antwortMitKommaWirdRichtigGewertet() {
+        Vokabel mitKomma = vokabelRepository.save(new Vokabel(lektion, "Ja, bitte", "Da, pozhalujsta", "Da, pozhalujsta"));
+
+        Map<Integer, String> antworten = new LinkedHashMap<>();
+        antworten.put(mitKomma.getVokabelID(), "Ja, bitte");
+
+        Quiz quiz = quizService.auswerten(benutzer, lektion, antworten);
+
+        assertEquals(1, quiz.getPunkte());
+        assertEquals(5, quiz.getAnzahlFragen());
     }
 
     @Test

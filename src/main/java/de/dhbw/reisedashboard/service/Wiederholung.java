@@ -28,11 +28,6 @@ public final class Wiederholung {
         return Math.min(fach + 1, LETZTES_FACH);
     }
 
-    public static LocalDate naechsterTermin(int fach, boolean richtig, LocalDate heute) {
-        int neuesFach = naechstesFach(fach, richtig);
-        return heute.plusDays(PAUSE_TAGE[neuesFach - 1]);
-    }
-
     public static boolean istFaellig(LocalDate termin, LocalDate heute) {
         // Vokabeln ohne Termin wurden noch nie gelernt, die sind immer dran.
         return termin == null || !termin.isAfter(heute);

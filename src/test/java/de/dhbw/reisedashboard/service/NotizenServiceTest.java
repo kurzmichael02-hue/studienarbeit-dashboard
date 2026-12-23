@@ -66,4 +66,15 @@ class NotizenServiceTest {
         notizenService.loeschen(notiz.getNotizID(), michael);
         assertTrue(notizenService.notizenVon(michael).isEmpty());
     }
+
+    @Test
+    void zuLangeNotizWirdAbgewiesenGenau255ZeichenGehen() {
+        IllegalArgumentException fehler = assertThrows(IllegalArgumentException.class,
+                () -> notizenService.hinzufuegen(michael, "n".repeat(256)));
+        assertEquals("Eine Notiz darf höchstens 255 Zeichen haben.", fehler.getMessage());
+        assertTrue(notizenService.notizenVon(michael).isEmpty());
+
+        notizenService.hinzufuegen(michael, "n".repeat(255));
+        assertEquals(1, notizenService.notizenVon(michael).size());
+    }
 }
