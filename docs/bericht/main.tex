@@ -713,16 +713,16 @@
 \clearpage
 \chapter*{Verantwortlichkeiten}
 \addcontentsline{toc}{chapter}{Verantwortlichkeiten}
-Diese Arbeit ist eine Gemeinschaftsarbeit. Die folgende Übersicht zeigt die Hauptverantwortung je Bereich; zusätzlich ist der jeweils verantwortliche Verfasser zu Beginn eines Kapitels oder Abschnitts genannt.
+Diese Arbeit ist eine Gemeinschaftsarbeit. Die folgende Übersicht zeigt die Hauptverantwortung je Bereich und die zugehörigen Kapitel und Abschnitte; zusätzlich ist der jeweils verantwortliche Verfasser zu Beginn eines Kapitels oder Abschnitts genannt.
 
 \vspace{0.5cm}
-\begin{tabular}{ll}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.4cm}ll}
     \toprule
-    Bereich & Verantwortlich \\
+    Bereich & Verantwortlich & Kapitel \\
     \midrule
-    Systemarchitektur, Backend, Geschäftslogik, Security & Michael Kurz \\
-    Frontend, Datenbankanbindung, Raspberry Pi, Deployment & Schayan Goudarzi \\
-    Konzept, Marktanalyse, Umfrage, Evaluation, Dokumentation & gemeinsam \\
+    Systemarchitektur, Backend, Geschäftslogik, Security & Michael Kurz & 5.1, 5.4, 6.1, 6.2, 6.6 \\
+    Frontend, Datenbankanbindung, Raspberry Pi, Deployment & Schayan Goudarzi & 4, 5.2, 5.3, 6.3 bis 6.5 \\
+    Konzept, Marktanalyse, Umfrage, Evaluation, Dokumentation & gemeinsam & 1 bis 3, 7 bis 10 \\
     \bottomrule
 \end{tabular}
 
@@ -793,7 +793,7 @@ Die Vorbereitung einer Auslandsreise umfasst zwei Aufgabenbereiche, die bislang 
 Diese Studienarbeit untersucht daher, inwiefern sich ein offlinefähiges, lokal auf einem Raspberry Pi betriebenes Dashboard umsetzen lässt, das Reiseplanung und Sprachenlernen in einer einzigen Anwendung vereint. Diese Leitfrage wird in drei Teilfragen untergliedert. Zunächst ist zu klären, welche funktionalen und nichtfunktionalen Anforderungen Personen aus der Zielgruppe an ein solches System stellen. Darauf aufbauend stellt sich die Frage, wie sich ein solches System technisch auf einem Raspberry Pi umsetzen lässt. Abschließend ist zu untersuchen, inwieweit der entwickelte Prototyp die ermittelten Anforderungen hinsichtlich Funktionalität, Antwortzeiten und Gebrauchstauglichkeit erfüllt und welche Vor- und Nachteile die lokale Bereitstellung gegenüber cloudgebundenen Diensten hat.
 
 \section{Zielsetzung}
-Die Arbeit zielt nicht darauf, bestehende Reiseplaner oder Sprachlern-Apps zu ersetzen, sondern beide Funktionen in einer lokal betriebenen, offlinefähigen Anwendung zusammenzuführen. Entwickelt wird ein Prototyp eines Reise- und Sprachlern-Dashboards auf Basis eines Raspberry Pi, der ohne Internetverbindung im lokalen Netzwerk läuft. Ausgelegt ist der Prototyp auf die Vorbereitung einer Reise zu Hause. Unterwegs bleibt er nutzbar, wenn der Raspberry Pi mitgeführt wird und ein lokales Netz bereitsteht, etwa der Hotspot eines Smartphones (Abschnitt~2.5.5). Diese Einschränkung wird in Kapitel~8 bewertet. Im Einzelnen soll die Anwendung die Planung einer Reise an einem Ort bündeln, also Reiseziele, Tagesplanung, Packlisten, Budget und Notizen, und zugleich das Lernen der Zielsprache durch Vokabeln, Lektionen und Quiz unterstützen. Der Lernfortschritt wird dabei je Benutzer nachvollziehbar festgehalten. Weil der Raspberry Pi als gemeinsames Gerät im Heimnetz steht, soll die Anwendung von mehreren Personen eines Haushalts mit getrennten Profilen genutzt werden können (Abschnitt~2.1.4). Die gesamte Anwendung soll vollständig offline und datensparsam auf lokaler Hardware funktionieren. Laufende Gebühren an einen Anbieter sollen nicht anfallen. Betrachtet werden exemplarisch die Regionen Russland, Japan und Korea. Nicht Bestandteil der Arbeit sind eine Kartennavigation, eine mobile App und eine cloudbasierte Synchronisation. Als erfolgreich gilt die Umsetzung, wenn die aus der Problemstellung abgeleiteten Aufgaben nachvollziehbar bearbeitet und die zuvor erhobenen Anforderungen durch den Prototyp erfüllt werden.
+Die Arbeit zielt nicht darauf, bestehende Reiseplaner oder Sprachlern-Apps zu ersetzen, sondern beide Funktionen in einer lokal betriebenen, offlinefähigen Anwendung zusammenzuführen. Entwickelt wird ein Prototyp eines Reise- und Sprachlern-Dashboards auf Basis eines Raspberry Pi, der ohne Internetverbindung im lokalen Netzwerk läuft. Ausgelegt ist der Prototyp auf die Vorbereitung einer Reise zu Hause. Unterwegs bleibt er nutzbar, wenn der Raspberry Pi mitgeführt wird und ein lokales Netz bereitsteht, etwa der Hotspot eines Smartphones (Abschnitt~2.5.5). Diese Einschränkung wird in Kapitel~8 bewertet. Im Einzelnen soll die Anwendung die Planung einer Reise an einem Ort bündeln, also Reiseziele, Tagesplanung, Packlisten, Budget und Notizen, und zugleich das Lernen der Zielsprache durch Vokabeln, Lektionen und Quiz unterstützen. Der Lernfortschritt wird dabei je Benutzer nachvollziehbar festgehalten. Weil der Raspberry Pi als gemeinsames Gerät im Heimnetz steht, soll die Anwendung von mehreren Personen eines Haushalts mit getrennten Profilen genutzt werden können (Abschnitt~2.1.4). Die gesamte Anwendung soll vollständig offline und datensparsam auf lokaler Hardware funktionieren. Laufende Gebühren an einen Anbieter sollen nicht anfallen. Betrachtet werden exemplarisch die Regionen Russland, Japan und Korea. Nicht Bestandteil der Arbeit sind eine Kartennavigation, eine mobile App und eine cloudbasierte Synchronisation. Als erfolgreich gilt die Umsetzung, wenn die aus der Problemstellung abgeleiteten Aufgaben nachvollziehbar bearbeitet sind und der Prototyp die Anforderungen erfüllt, die in der Priorisierung als unverzichtbar eingestuft werden (Must Have, Abschnitt~4.5). Den Abgleich enthält Abschnitt~7.3.
 
 \section{Aufgabenstellung}
 Aus der zuvor beschriebenen Problemstellung ergeben sich die folgenden Aufgaben, die im weiteren Verlauf der Arbeit bearbeitet werden:
@@ -1283,7 +1283,7 @@ Die Projektstruktur und der Build wurden von Michael Kurz bearbeitet. Das Projek
 
 Maven löst die Abhängigkeiten auf, übersetzt den Code, führt die Tests aus und erzeugt das Ergebnis (Abschnitt~2.6.7) \cite{maven}. Die Versionen der meisten Bibliotheken gibt die übergeordnete Projektdatei von Spring Boot vor \cite{springboot}. Von Hand festgelegt sind nur die Versionen der WebJars für Bootstrap und die Bootstrap Icons. Der Build verwendet damit auf jedem Rechner dieselben Bibliotheksversionen; Maven selbst und das Java Development Kit sind nicht festgeschrieben und in Tabelle~\ref{tab:versionen} dokumentiert. Das Ergebnis des Builds ist ein ausführbares Java-Archiv (JAR) mit eingebettetem Webserver. Auf dem Raspberry Pi ist dafür nur eine Laufzeitumgebung für Java~21 nötig; den Betrieb beschreibt Abschnitt~6.5.
 
-Code und Dokumentation werden gemeinsam mit Git versioniert \cite{git}. Entwickelt wird auf dem Zweig \texttt{dev}. Der Zweig \texttt{main} führt den lauffähigen Stand, den der Betreuer einsieht, und enthält auch diesen Bericht. Ein fertiger Stand gelangt über einen Pull Request von \texttt{dev} nach \texttt{main}, den der jeweils andere Verfasser durchsieht. Vorher wird der Build mit allen Tests aus Abschnitt~6.6 lokal ausgeführt. Eine automatische Ausführung der Tests auf einem Server ist nicht eingerichtet.
+Code und Dokumentation werden gemeinsam mit Git versioniert \cite{git}. Entwickelt wird auf dem Zweig \texttt{dev}. Der Zweig \texttt{main} führt den lauffähigen Stand, den der Betreuer einsieht, und enthält auch diesen Bericht. Ein fertiger Stand gelangt über einen Pull Request von \texttt{dev} nach \texttt{main}; der Bericht wird direkt auf \texttt{main} gepflegt. Vorher wird der Build mit allen Tests aus Abschnitt~6.6 lokal ausgeführt. Eine automatische Ausführung der Tests auf einem Server ist nicht eingerichtet.
 
 \section{Backend}
 Das Backend wurde von Michael Kurz bearbeitet und gehört zu Aufgabe~4.1. Es bündelt die Geschäftslogik der Anwendung und ist nach dem Schichtenmodell aus Abschnitt~5.1 aufgebaut: Controller nehmen die Anfragen entgegen und geben das Ergebnis an die Oberfläche weiter, Services enthalten die eigentliche Logik, und Repositories kapseln den Datenbankzugriff. Grundlage sind Spring Web MVC für die Zuordnung von Anfragen zu Methoden (Abschnitt~2.5.2) und die Stereotypen \texttt{@Controller} und \texttt{@Service}, mit denen Spring die Klassen erkennt und verknüpft (Abschnitt~2.5.4) \cite{springmvc, springstereotypes}. Die Repositories sind Schnittstellen ohne eigene Implementierung: Spring Data JPA leitet die Abfragen aus den Methodennamen ab \cite{springdatajpa}. Nur die Summe der Ausgaben einer Reise ist als Abfrage von Hand formuliert. Die Einzelheiten gehören zu Abschnitt~6.4. Tabelle~\ref{tab:controller} ordnet den sechs Controllern ihre Pfade und Services zu. Alle Controller außer der Profilauswahl nutzen zusätzlich den Benutzer-Service, um das Profil der Sitzung zu ermitteln.
@@ -1416,8 +1416,30 @@ Dieses Kapitel folgt nach der Evaluation.
 % HINWEIS (Schultheis): dieses Kapitel ZULETZT schreiben (Versionen am Ende fixieren).
 % Stand der Versionen: pom.xml im Repo (22.12.2026, nach Umstieg auf Spring Boot 4.1).
 \chapter{Methoden und Verfahren}
-Dieses Kapitel wird zum Abschluss der Arbeit vervollständigt.
+Dieses Kapitel fasst zusammen, mit welchen Methoden die Aufgaben aus Abschnitt~1.4 bearbeitet werden, welche Werkzeuge dabei zum Einsatz kommen und wie sich die Ergebnisse nachvollziehen lassen.
 \section{Vorgehen}
+Die Arbeit ist in Phasen gegliedert, die den Aufgaben aus Abschnitt~1.4 entsprechen und nacheinander bearbeitet werden. Tabelle~\ref{tab:vorgehen} ordnet jeder Phase die eingesetzten Methoden, deren Grundlage in Kapitel~2 und die Stelle zu, an der das Ergebnis steht. Die Evaluation ist dabei in Verifikation und Validierung getrennt: Die Verifikation prüft, ob der Prototyp die Anforderungen technisch erfüllt, die Validierung, ob Testpersonen mit ihm zurechtkommen.
+
+\begin{table}[!htb]
+    \centering
+    \small
+    \begin{tabular}{l>{\raggedright\arraybackslash}p{6.6cm}ll}
+        \toprule
+        Phase & Methoden & Grundlage & Ergebnis \\
+        \midrule
+        Marktanalyse & Vergleich bestehender Systeme anhand von Kriterien aus dem Qualitätsmodell & 2.3.1 & Kapitel~3 \\
+        Anforderungsanalyse & Online-Fragebogen mit Likert-Skala, Use Cases, Priorisierung mit MoSCoW & 2.4.1 bis 2.4.5 & Kapitel~4 \\
+        Konzeption & Schichtenarchitektur, Entity-Relationship-Modell, Wireframes, Sicherheitskonzept & 2.4.6, 2.5 & Kapitel~5 \\
+        Implementierung & Prototyp mit Spring Boot, Thymeleaf und H2, automatisierte Tests bei jedem Build & 2.6 & Kapitel~6 \\
+        Verifikation & Funktions- und Datenbanktests, Offline-Test, Messung der Antwortzeiten & & 7.1 \\
+        Validierung & Usability-Test mit Testpersonen, System Usability Scale & 2.3.4, 2.3.5 & 7.2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Phasen der Arbeit mit Methoden, Grundlagen und Ergebnissen}
+    \label{tab:vorgehen}
+\end{table}
+
+Die Dokumentation entsteht begleitend zu den Phasen. Code und Bericht liegen in einem gemeinsamen Git-Repository (Abschnitt~6.1); wer welchen Teil verantwortet, zeigt die Übersicht der Verantwortlichkeiten am Anfang der Arbeit.
 \section{Eingesetzte Werkzeuge und Versionen}
 Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mit ihren Versionen. Java, Spring Boot, Bootstrap und Bootstrap Icons sind in der \texttt{pom.xml} des Projekts festgelegt. Die Versionen von Thymeleaf, H2 und JUnit Jupiter gibt die übergeordnete Projektdatei von Spring Boot vor; Maven ist in der genannten Version auf dem Entwicklungsrechner installiert.
 \begin{table}[!htb]
@@ -1440,6 +1462,9 @@ Tabelle~\ref{tab:versionen} listet die verwendeten Werkzeuge und Bibliotheken mi
     \label{tab:versionen}
 \end{table}
 \section{Nachvollziehbarkeit}
+Die Ergebnisse der Arbeit sollen sich prüfen und wiederholen lassen. Der Quelltext des Prototyps und die Quelldatei dieses Berichts liegen mit ihrer Änderungsgeschichte in einem Git-Repository (Abschnitt~6.1). Die Versionen der Bibliotheken sind über die Projektdatei festgelegt, die Versionen von Java und Maven nennt Tabelle~\ref{tab:versionen}. Ein Build verwendet damit auf jedem Rechner dieselben Bibliotheksversionen und führt alle automatisierten Tests aus. Die Tests laufen gegen eine eigene Datenbank im Arbeitsspeicher und hängen nicht von vorhandenen Daten ab (Abschnitt~6.6). Die Lerninhalte lädt die Anwendung beim ersten Start selbst in die leere Datenbank (Abschnitt~6.4.3), ein Datenbestand muss also nicht von Hand eingespielt werden.
+
+Die Erhebung der Anforderungen ist durch den Fragebogen in Anhang~A und die Rohdaten der Umfrage in Anhang~B belegt. Online-Quellen sind im Literaturverzeichnis mit dem Datum des Abrufs angegeben, weil sich ihr Inhalt ändern kann. Die Angaben zu den verglichenen Produkten in Kapitel~3 geben den dort genannten Stand wieder. Angaben, die sich mit dem Fortgang der Entwicklung ändern, etwa die Zahl der Klassen und Tests oder die Versionen der Bibliotheken, tragen in den Tabellen das Datum ihres Standes. Die Nutzung von KI-Werkzeugen ist im Anschluss an das Literaturverzeichnis offengelegt.
 
 
 % ============================ LITERATUR ============================
