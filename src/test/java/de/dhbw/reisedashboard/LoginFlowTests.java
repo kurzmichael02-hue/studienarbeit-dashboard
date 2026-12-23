@@ -12,6 +12,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -71,9 +72,14 @@ class LoginFlowTests {
 
     @Test
     void neuesProfilWirdAngelegtUndAngemeldet() throws Exception {
+        long vorher = benutzerRepository.count();
+
         mockMvc.perform(post("/benutzer/neu").param("vorname", "Schayan").param("nachname", "Goudarzi"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"));
+                .andExpect(redirectedUrl("/"))
+                .andExpect(request().sessionAttribute(LoginInterceptor.SESSION_BENUTZER, notNullValue()));
+
+        assertEquals(vorher + 1, benutzerRepository.count());
     }
 
     @Test

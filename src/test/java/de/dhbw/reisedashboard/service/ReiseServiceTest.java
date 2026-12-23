@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -24,6 +25,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -141,6 +143,27 @@ class ReiseServiceTest {
     }
 
     @Test
+    void reiseAusserhalbDesZeitrahmensWirdAbgewiesen() {
+        // 0027 statt 2027 getippt
+        assertMeldung("Die Reise muss zwischen 2000 und 2100 liegen.", () ->
+                reiseService.reiseAnlegen(benutzer, sprache, "Seoul", "Korea",
+                        new BigDecimal("100.00"), LocalDate.of(27, 5, 1), LocalDate.of(2027, 5, 10)));
+        assertMeldung("Die Reise muss zwischen 2000 und 2100 liegen.", () ->
+                reiseService.reiseAnlegen(benutzer, sprache, "Seoul", "Korea",
+                        new BigDecimal("100.00"), LocalDate.of(2027, 5, 1), LocalDate.of(20270, 5, 10)));
+        assertEquals(0, reiseService.reisenVonBenutzer(benutzer).size());
+    }
+
+    @Test
+    void zielAusUnsichtbarenZeichenGiltAlsLeer() {
+        // geschuetztes Leerzeichen und Leerzeichen ohne Breite
+        assertMeldung("Das Ziel darf nicht leer sein.", () ->
+                reiseService.reiseAnlegen(benutzer, sprache, "\u00A0\u200B", "Korea",
+                        new BigDecimal("100.00"), LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 10)));
+        assertEquals(0, reiseService.reisenVonBenutzer(benutzer).size());
+    }
+
+    @Test
     void zuGrossesBudgetWirdAbgewiesen() {
         assertMeldung("Der Betrag ist zu groß.", () ->
                 reiseService.reiseAnlegen(benutzer, sprache, "Seoul", "Korea",
@@ -212,6 +235,23 @@ class ReiseServiceTest {
 
         assertMeldung("Der Betrag ist zu groß.", () ->
                 reiseService.ausgabeHinzufuegen(reise, "Flug", new BigDecimal("10000000000")));
+        assertEquals(0, reiseService.ausgaben(reise).size());
+    }
+
+    // Ohne die Pruefung vor dem Runden rechnet der Server an so einer Eingabe minutenlang.
+    @Test
+    void betragMitRiesigemExponentenWirdSofortAbgewiesen() {
+        Reise reise = samara();
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
+            assertMeldung("Der Betrag ist zu groß.", () ->
+                    reiseService.ausgabeHinzufuegen(reise, "Flug", new BigDecimal("1E500000000")));
+            assertMeldung("Der Betrag hat zu viele Nachkommastellen.", () ->
+                    reiseService.ausgabeHinzufuegen(reise, "Flug", new BigDecimal("1E-500000000")));
+            assertMeldung("Der Betrag ist zu groß.", () ->
+                    reiseService.reiseAnlegen(benutzer, sprache, "Seoul", "Korea",
+                            new BigDecimal("1E500000000"), LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 10)));
+        });
         assertEquals(0, reiseService.ausgaben(reise).size());
     }
 

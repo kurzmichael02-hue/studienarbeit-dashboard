@@ -59,6 +59,13 @@ class LazyBeziehungenTest {
         quiz = quizRepository.save(new Quiz(benutzer, lektion, 1, 2));
     }
 
+    @Test
+    void lektionenEinerSpracheBringenIhreSpracheMit() {
+        Lektion geladen = lektionRepository.findBySprache(sprache).get(0);
+
+        assertEquals("LazyTest-Sprache", geladen.getSprache().getName());
+    }
+
     @AfterEach
     void aufraeumen() {
         if (quiz != null) {

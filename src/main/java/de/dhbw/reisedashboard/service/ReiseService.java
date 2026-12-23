@@ -29,6 +29,11 @@ import java.util.Optional;
 @Service
 public class ReiseService {
 
+    // Ein vertipptes Jahr (0027 statt 2027) soll nicht als 2000 Jahre lange Reise in der Datenbank
+    // landen. Aendern oder loeschen laesst sich eine Reise bisher nicht.
+    private static final LocalDate FRUEHESTES_DATUM = LocalDate.of(2000, 1, 1);
+    private static final LocalDate SPAETESTES_DATUM = LocalDate.of(2100, 12, 31);
+
     private final ReiseRepository reiseRepository;
     private final AktivitaetRepository aktivitaetRepository;
     private final AusgabeRepository ausgabeRepository;
@@ -56,6 +61,9 @@ public class ReiseService {
         land = Eingabe.pflichttext(land, "Das Land");
         if (enddatum.isBefore(startdatum)) {
             throw new IllegalArgumentException("Das Enddatum liegt vor dem Startdatum.");
+        }
+        if (startdatum.isBefore(FRUEHESTES_DATUM) || enddatum.isAfter(SPAETESTES_DATUM)) {
+            throw new IllegalArgumentException("Die Reise muss zwischen 2000 und 2100 liegen.");
         }
         if (budget.signum() < 0) {
             throw new IllegalArgumentException("Das Budget darf nicht negativ sein.");
@@ -140,6 +148,16 @@ public class ReiseService {
     // Komma. Gerundet wird vor dem Zaehlen, weil 9999999999,999 beim Speichern auf elf Stellen
     // aufrunden wuerde.
     private void pruefeBetragsgroesse(BigDecimal betrag) {
+        // Erst an der unveraenderten Zahl pruefen. 1E500000000 ist nur eine Ziffer mit Exponent,
+        // setScale schreibt die Zahl aber aus und rechnet dann minutenlang an einer halben
+        // Milliarde Stellen. Dasselbe gilt in die andere Richtung fuer 1E-500000000.
+        long stellenVorKomma = (long) betrag.precision() - betrag.scale();
+        if (stellenVorKomma > 10) {
+            throw new IllegalArgumentException("Der Betrag ist zu groß.");
+        }
+        if (betrag.scale() > 20) {
+            throw new IllegalArgumentException("Der Betrag hat zu viele Nachkommastellen.");
+        }
         BigDecimal gerundet = betrag.setScale(2, RoundingMode.HALF_UP);
         if (gerundet.precision() - gerundet.scale() > 10) {
             throw new IllegalArgumentException("Der Betrag ist zu groß.");
