@@ -13,6 +13,7 @@ import java.util.Optional;
  */
 public interface LektionRepository extends JpaRepository<Lektion, Integer> {
 
+    @EntityGraph(attributePaths = "sprache")
     List<Lektion> findBySprache(Sprache sprache);
 
     // Vokabeltrainer und Quiz legen die Lektion ins Model und zeigen ihre Sprache an. Die muss

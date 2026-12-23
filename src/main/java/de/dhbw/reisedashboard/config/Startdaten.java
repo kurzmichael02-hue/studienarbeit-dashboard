@@ -9,6 +9,7 @@ import de.dhbw.reisedashboard.repository.VokabelRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,10 @@ public class Startdaten implements ApplicationRunner {
         this.vokabelRepository = vokabelRepository;
     }
 
+    // Eine Transaktion um alles: bricht der erste Start mittendrin ab, bleibt sonst ein halber
+    // Bestand liegen, und beim naechsten Start wird nichts mehr nachgeladen.
     @Override
+    @Transactional
     public void run(ApplicationArguments args) {
         if (spracheRepository.count() > 0) {
             return;
