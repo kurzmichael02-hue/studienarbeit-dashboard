@@ -42,7 +42,7 @@ Systematische Erhebung von Anforderungen: Interviews, Leitfaden, Fragebogen-Desi
 - KIT: Anforderungsmanagement. https://publikationen.bibliothek.kit.edu/1000028693/2225737
 - Dresing & Pehl: Praxisbuch Interview, Transkription und Analyse. Buch.
 
-## Im Bericht bereits verwendet (Stand 22.12.2026, 80 Quellen)
+## Im Bericht bereits verwendet (Stand 24.12.2026, 85 Quellen)
 Zitierweise: IEEE (numerisch, biblatex/biber), Bib liegt in `docs/bericht/main.tex`. Volltexte der Normen und der Springer-Kapitel liegen nicht im Repo (Lizenz), nur bei uns lokal. Alle DOIs über Crossref, alle URLs per Abruf geprüft.
 
 Normen und Standards
@@ -80,6 +80,7 @@ Berichte und Behörden
 
 Offizielle Dokumentation (für Technik-Fakten)
 - Spring Boot Reference, Spring Framework Reference (Web MVC, Stereotypes), Thymeleaf, Bootstrap 5.3, WebJars, H2, Jakarta Persistence 3.2, Hibernate ORM, OpenJDK 21, Maven, Git, Raspberry Pi 5 (Produktseite, Remote-Access-Doku, Raspberry Pi OS), MDN (PWA), Nielsen/NN/g (10 Heuristiken, 5 Users).
+- Grundlagen für Test, Architektur und Sicherheit (24.12.2026, alle frei als Volltext gelesen): ISTQB Certified Tester Foundation Level, Lehrplan 4.0.2 deutsch (Verifizierung/Validierung Abschn. 1.1, Teststufen Abschn. 2.2.1); Bachmann u. a. (2000), SEI-Report CMU/SEI-2000-SR-004 zu Schichten; iSAQB-Glossar (MVC); BSI-Standard 200-2 (Risikoanalyse Abschn. 8.5); IT-Grundschutz-Kompendium Edition 2023 (Bausteine CON.8, CON.10, Glossar).
 - Für Kapitel 5 und 6 dazugekommen (22.12.2026): Spring Security (CSRF), Spring Data JPA (Query Methods), Spring Framework (Flash Attributes, MockMvc, Transaktionen im Test), Spring Boot (Testing), JUnit User Guide 6.0.3, GitHub Docs (Dependabot alerts), OWASP Top 10:2025 (A01 Broken Access Control, A03 Software Supply Chain Failures), OWASP (CSRF).
 - Agile Business Consortium: What is MoSCoW Prioritization? (DSDM-Seite mit den vier Klassen, ersetzt Clegg/Barker 1994, das nur per Fernleihe zu bekommen war).
 
@@ -88,6 +89,6 @@ Marktanalyse
 
 ## Offen
 - Alle Quellen im Original gelesen (Stand 22.12.2026). Few und Leitner über archive.org, MoSCoW über die DSDM-Seite statt Clegg/Barker.
-- Seitenangaben fehlen noch bei FUR 2026, Falcón/Arias, Ebbinghaus, CEFR, OMG UML und Cepeda et al., die kommen am Original dazu.
-- Lehrbücher für Softwaretest, Architektur und IT-Sicherheit fehlen noch als Grundlage für Kapitel 5 bis 7.
+- Seitenangaben bei FUR 2026, Falcón/Arias, Ebbinghaus, CEFR, OMG UML und Cepeda et al. sind am Original nachgetragen (24.12.2026). Cepeda et al. gelesen in der Verlagsfassung auf der Seite des Erstautors, Ebbinghaus am Scan der Ausgabe von 1885.
+- Für Softwaretest, Architektur und IT-Sicherheit stehen jetzt Lehrplan, SEI-Report und BSI-Standards als Grundlage. Ein gedrucktes Lehrbuch aus der Bibliothek wäre zusätzlich möglich, nötig ist es nicht mehr.
 - Blog-Quellen aus der Startliste oben werden nicht verwendet. Weitere Fachartikel kommen mit Kapitel 7 (Usability-Test) dazu.
