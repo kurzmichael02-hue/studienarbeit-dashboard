@@ -24,3 +24,19 @@ data/
 # Env / secrets
 .env
 *.local
+
+# LaTeX-Hilfsdateien (docs/bericht)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+docs/bericht/main.pdf
+docs/bericht/literatur.bib

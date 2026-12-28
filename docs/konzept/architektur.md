@@ -1,5 +1,7 @@
 # Grundgerüst
 
+Stand Konzeptphase (Oktober 2026). Maßgeblich für den umgesetzten Stand ist Abbildung 5.1 im Bericht; dort stehen auch die Profilprüfung vor den Controllern und die Bereiche Notizen, Budget und Profile.
+
 1. Client (Webbrowser)
 - Benutzer öffnet Dashboard auf Laptop etc.
 

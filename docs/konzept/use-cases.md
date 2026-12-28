@@ -41,6 +41,7 @@ Alle Use Cases funktionieren offline.
   2. System zeigt die passenden Phrasen in der Zielsprache
   3. Nutzer kann eine Phrase als gelernt markieren
 - Nachbedingung: Phrasen sind offline abrufbar, Markierung ist gespeichert
+- Umsetzung im Prototyp: Die Phrasen sind je Sprache drei Lektionen im Vokabeltrainer (Am Flughafen, Im Restaurant, Im Taxi). Statt einer Markierung "gelernt" führt die Wiederholungslogik den Lernstand je Phrase.
 
 ### UC6 Vokabeln lernen
 - Akteur: Reisende/r

@@ -24,10 +24,10 @@ Abgeleitet aus der Umfrage (12 Teilnehmer, anonym, MS Forms, 9. bis 11. Oktober 
 | Notizen | 2,8 |
 | Quiz | 2,5 |
 
-Vokabeln und Reisephrasen liegen im Schnitt nur bei 3,1, weil 3 Teilnehmer nie Sprache lernen und dort 1 gaben. Nur die 9 Sprachlernenden gerechnet: Reisephrasen 3,6, Vokabeln 3,3, Lernfortschritt 2,9, Quiz 2,3. Im Freitext ist der Sprachteil ein Hauptargument.
+Vokabeln und Reisephrasen liegen über alle zwölf im Schnitt nur bei 3,1, weil die 3 Teilnehmer, die nie Sprache lernen, dort niedriger werten. Nur die 9 Sprachlernenden gerechnet: Reisephrasen 3,6, Vokabeln 3,3, Lernfortschritt 2,9, Quiz 2,3. Im Freitext ist der Sprachteil ein Hauptargument.
 
 ## Was die Teilnehmer im Freitext sagen
-- Hauptschmerz, mehrfach genannt: alles auf mehrere Apps verteilt, ständiges Wechseln ("reiseplan in der einen, sprache in der anderen, und offline geht duolingo kaum").
+- Hauptschmerz, von zwei Personen genannt: alles auf mehrere Apps verteilt, ständiges Wechseln ("reiseplan in der einen, sprache in der anderen, und offline geht duolingo kaum").
 - Lücke bei nicht-europäischen Sprachen ("duolingo bringt mir für russisch oder japanisch kaum was praktisches", "die meisten apps können nur die standard-europa-sprachen richtig").
 - Wunsch: Reisephrasen nach Situation (Flughafen, Restaurant, Taxi) statt zufälliger Vokabeln.
 - Wunsch: offline, alles an einem Ort, ohne Account.
@@ -47,7 +47,7 @@ Vokabeln und Reisephrasen liegen im Schnitt nur bei 3,1, weil 3 Teilnehmer nie S
 - Sprach-Fokus auf schwierige Sprachen (Russisch, Japanisch, Chinesisch, Koreanisch)
 
 ## Zielsprachen
-Mehrfach genannt: Russland, Japan, China, Korea (genau die Lücke), dazu Italien, Spanien, Frankreich, Norwegen. Passt zum geplanten Fokus RU/JA/KO.
+Genannt: Japan (3), China, Italien und Spanien (je 2), Russland, Korea, Thailand, Georgien, Frankreich und Norwegen (je 1). Japan passt klar zum geplanten Fokus, Russland und Korea wurden je einmal genannt.
 
 ## Offen
 - Kleine Stichprobe (12) und nicht repräsentativ, in der Arbeit als Limitation nennen.
