@@ -8,25 +8,28 @@ import de.dhbw.reisedashboard.model.Vokabel;
 import de.dhbw.reisedashboard.repository.LektionRepository;
 import de.dhbw.reisedashboard.repository.SpracheRepository;
 import de.dhbw.reisedashboard.repository.VokabelRepository;
-import de.dhbw.reisedashboard.service.BenutzerService;
+import de.dhbw.reisedashboard.service.QuizAuswertung;
 import de.dhbw.reisedashboard.service.QuizService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
+
 /**
  * Steuert das Quiz und die Highscore-Seite. Sprache und Lektion waehlen, das Quiz spielen, die
  * Antworten abschicken und das Ergebnis sehen. Die Punkte vergibt der {@link QuizService}, hier wird
- * nur zwischen Browser und Service vermittelt und der angemeldete Benutzer aus der Session geholt.
+ * nur zwischen Browser und Service vermittelt; der angemeldete Benutzer kommt vom LoginInterceptor.
  */
 @Controller
 public class QuizController {
@@ -35,24 +38,17 @@ public class QuizController {
     private static final String ANTWORT_FELD = "antwort_";
 
     private final QuizService quizService;
-    private final BenutzerService benutzerService;
     private final SpracheRepository spracheRepository;
     private final LektionRepository lektionRepository;
     private final VokabelRepository vokabelRepository;
 
-    public QuizController(QuizService quizService, BenutzerService benutzerService,
+    public QuizController(QuizService quizService,
                           SpracheRepository spracheRepository, LektionRepository lektionRepository,
                           VokabelRepository vokabelRepository) {
         this.quizService = quizService;
-        this.benutzerService = benutzerService;
         this.spracheRepository = spracheRepository;
         this.lektionRepository = lektionRepository;
         this.vokabelRepository = vokabelRepository;
-    }
-
-    private Benutzer angemeldeter(HttpSession session) {
-        return benutzerService.ausSession(session)
-                .orElseThrow(() -> new IllegalStateException("Kein angemeldeter Benutzer in der Session."));
     }
 
     // Sprachauswahl fuers Quiz.
@@ -86,9 +82,12 @@ public class QuizController {
     // der Browser laesst eine nicht beantwortete Frage einfach weg, dann verrutschen alle
     // folgenden Antworten um eine Stelle. Welche Fragen es gibt, bestimmt die Lektion in der
     // Datenbank und nicht das Formular.
+    // Was je Frage gewaehlt wurde und richtig gewesen waere, geht als "auswertung" einmalig mit
+    // der Weiterleitung mit (liegt bis dahin in der Sitzung, nicht in der URL und nicht in der
+    // Datenbank).
     @PostMapping("/quiz/lektion/{lektionId}")
     public String auswerten(@PathVariable Integer lektionId, @RequestParam Map<String, String> felder,
-                            HttpSession session) {
+                            @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, RedirectAttributes weiterleitung) {
         Lektion lektion = lektion(lektionId);
         Map<Integer, String> antworten = new LinkedHashMap<>();
         for (Vokabel vokabel : vokabelRepository.findByLektion(lektion)) {
@@ -97,14 +96,15 @@ public class QuizController {
                 antworten.put(vokabel.getVokabelID(), antwort);
             }
         }
-        Quiz quiz = quizService.auswerten(angemeldeter(session), lektion, antworten);
-        return "redirect:/quiz/ergebnis/" + quiz.getQuizID();
+        QuizAuswertung ergebnis = quizService.auswerten(benutzer, lektion, antworten);
+        weiterleitung.addFlashAttribute("auswertung", ergebnis.antworten());
+        return "redirect:/quiz/ergebnis/" + ergebnis.quiz().getQuizID();
     }
 
     // Das Ergebnis einer Quiz-Runde, aber nur die eigene (sonst 404 ueber die URL).
     @GetMapping("/quiz/ergebnis/{quizId}")
-    public String ergebnis(@PathVariable Integer quizId, HttpSession session, Model model) {
-        Quiz quiz = quizService.ergebnisFuerBenutzer(quizId, angemeldeter(session))
+    public String ergebnis(@PathVariable Integer quizId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, Model model) {
+        Quiz quiz = quizService.ergebnisFuerBenutzer(quizId, benutzer)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("quiz", quiz);
         return "quiz-ergebnis";

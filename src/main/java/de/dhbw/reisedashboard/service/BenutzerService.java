@@ -24,9 +24,9 @@ public class BenutzerService {
         this.benutzerRepository = benutzerRepository;
     }
 
-    // Alle Profile fuer die Auswahl auf der Login-Seite.
+    // Alle Profile fuer die Auswahl auf der Login-Seite, nach Name sortiert.
     public List<Benutzer> alle() {
-        return benutzerRepository.findAll();
+        return benutzerRepository.findAllByOrderByNachnameAscVornameAscBenutzerIDAsc();
     }
 
     public Optional<Benutzer> finden(Integer benutzerID) {

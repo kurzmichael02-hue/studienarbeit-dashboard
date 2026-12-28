@@ -6,8 +6,8 @@ import java.time.LocalDate;
  * Rechnet aus, wann eine Vokabel wieder abgefragt wird (Spaced Repetition nach Leitner).
  * Eine Vokabel sitzt in einem von fuenf Faechern. Richtig = ein Fach hoeher, laengere Pause.
  * Falsch = zurueck in Fach 1, morgen wieder. Bewusst ohne Datenbank, damit die Regel
- * fuer sich getestet werden kann; welche Vokabel in welchem Fach liegt, speichert spaeter
- * der Lernfortschritt des Benutzers.
+ * fuer sich getestet werden kann; welche Vokabel in welchem Fach liegt, speichert der
+ * Lernfortschritt des Benutzers (VokabelService).
  */
 public final class Wiederholung {
 

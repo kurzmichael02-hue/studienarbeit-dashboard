@@ -11,7 +11,8 @@ import java.util.List;
  * @param geplanteReisen   Anzahl der noch nicht beendeten Reisen des Profils.
  * @param gesamtbudget     Summe der Budgets dieser anstehenden Reisen.
  * @param geuebteVokabeln  Wie viele Vokabeln das Profil schon mindestens einmal geuebt hat.
- * @param packlisteProzent Anteil der abgehakten Packlisten-Eintraege ueber alle Reisen, in Prozent.
+ * @param packlisteProzent Anteil der abgehakten Packlisten-Eintraege ueber alle Reisen, in Prozent
+ *                         (abgerundet, 100 heisst alles erledigt).
  * @param faelligeHeute    Wie viele Vokabeln heute zur Wiederholung anstehen (Leitner).
  * @param anstehendeReisen Die anstehenden Reisen (flach, als Kacheln), die naechste zuerst.
  * @param sprachFortschritt Je Sprache der Anteil der schon geuebten Vokabeln.
@@ -27,7 +28,7 @@ public record DashboardDaten(
 
     /**
      * Der Lernfortschritt einer einzelnen Sprache: wie viele ihrer Vokabeln schon geuebt wurden
-     * und wie viele es insgesamt gibt, plus der daraus gerundete Prozentwert fuer den Balken.
+     * und wie viele es insgesamt gibt, plus der daraus abgerundete Prozentwert fuer den Balken.
      */
     public record SprachFortschritt(String sprache, int prozent, int geuebt, int gesamt) {
     }

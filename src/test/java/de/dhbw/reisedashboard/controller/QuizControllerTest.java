@@ -11,6 +11,7 @@ import de.dhbw.reisedashboard.repository.LektionRepository;
 import de.dhbw.reisedashboard.repository.QuizRepository;
 import de.dhbw.reisedashboard.repository.SpracheRepository;
 import de.dhbw.reisedashboard.repository.VokabelRepository;
+import de.dhbw.reisedashboard.service.QuizAuswertung;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,20 +19,24 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Prueft die Wege des QuizControllers: ohne Login kein Zugriff, ein abgeschicktes Quiz leitet zum
- * Ergebnis, und die Antworten kommen ueber die Felder "antwort_<vokabelID>" bei der richtigen Frage
- * an. Die GET-Ansichten werden nicht gerendert, weil die Templates (Schayans Teil) noch fehlen.
+ * Ergebnis (mit der Auswertung je Frage als Flash-Attribut), und die Antworten kommen ueber die
+ * Felder "antwort_<vokabelID>" bei der richtigen Frage an. Die GET-Ansichten werden nicht gerendert,
+ * weil die Templates (Schayans Teil) noch fehlen.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -80,9 +85,17 @@ class QuizControllerTest {
         return "antwort_" + vokabel.getVokabelID();
     }
 
+    // Die Quiz-Runden des Testprofils. Eine eigene Abfrage dafuer hat das Repository nicht, die App
+    // selbst braucht nur die einzelne Runde.
+    private List<Quiz> rundenDesBenutzers() {
+        return quizRepository.findAll().stream()
+                .filter(quiz -> quiz.getBenutzer().getBenutzerID().equals(benutzer.getBenutzerID()))
+                .toList();
+    }
+
     // Die eine Quiz-Runde, die der Test gerade abgeschickt hat.
     private Quiz gespeichertesQuiz() {
-        List<Quiz> runden = quizRepository.findByBenutzerOrderByDatumDesc(benutzer);
+        List<Quiz> runden = rundenDesBenutzers();
         assertEquals(1, runden.size());
         return runden.get(0);
     }
@@ -113,6 +126,28 @@ class QuizControllerTest {
 
         assertEquals(3, gespeichertesQuiz().getPunkte());
         assertEquals(3, gespeichertesQuiz().getAnzahlFragen());
+    }
+
+    @Test
+    void auswertungJeFrageGehtAlsFlashAttributMitZurErgebnisseite() throws Exception {
+        // Eine richtig, eine falsch, eine offen.
+        MvcResult ergebnis = mockMvc.perform(post("/quiz/lektion/" + lektion.getLektionID())
+                        .session(session)
+                        .param(feld(hallo), "Hallo")
+                        .param(feld(danke), "Hallo"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/quiz/ergebnis/" + gespeichertesQuiz().getQuizID()))
+                .andExpect(flash().attributeCount(1))
+                .andExpect(flash().attributeExists("auswertung"))
+                .andReturn();
+
+        Object auswertung = ergebnis.getFlashMap().get("auswertung");
+        assertEquals(3, ((List<?>) auswertung).size());
+        assertTrue(((List<?>) auswertung).containsAll(List.of(
+                new QuizAuswertung.Antwort("Privet", "Hallo", "Hallo", true),
+                new QuizAuswertung.Antwort("Spasibo", "Hallo", "Danke", false),
+                new QuizAuswertung.Antwort("Da, pozhalujsta", "", "Ja, bitte", false))));
+        assertEquals(1, gespeichertesQuiz().getPunkte());
     }
 
     @Test
@@ -178,5 +213,27 @@ class QuizControllerTest {
     void unbekanntesQuizErgebnisGibtVierNullVier() throws Exception {
         mockMvc.perform(get("/quiz/ergebnis/999999").session(session))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unbekannteSpracheGibtVierNullVier() throws Exception {
+        mockMvc.perform(get("/quiz/sprache/999999").session(session))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unbekannteLektionImQuizGibtVierNullVier() throws Exception {
+        mockMvc.perform(get("/quiz/lektion/999999").session(session))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void quizZuUnbekannterLektionAbschickenGibtVierNullVierUndSpeichertNichts() throws Exception {
+        mockMvc.perform(post("/quiz/lektion/999999")
+                        .session(session)
+                        .param(feld(hallo), "Hallo"))
+                .andExpect(status().isNotFound());
+
+        assertEquals(0, rundenDesBenutzers().size());
     }
 }

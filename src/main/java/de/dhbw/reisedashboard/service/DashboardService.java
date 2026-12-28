@@ -116,11 +116,13 @@ public class DashboardService {
         return prozent(erledigt, gesamt);
     }
 
-    // Gerundeter Prozentwert, 0 wenn es nichts zu zaehlen gibt (statt Division durch null).
+    // Abgerundeter Prozentwert, 0 wenn es nichts zu zaehlen gibt (statt Division durch null).
+    // Abgerundet und nicht kaufmaennisch gerundet, damit 199 von 200 als 99 erscheint: 100 steht
+    // erst da, wenn wirklich alles erledigt ist.
     private int prozent(int teil, int gesamt) {
         if (gesamt == 0) {
             return 0;
         }
-        return (int) Math.round(100.0 * teil / gesamt);
+        return 100 * teil / gesamt;
     }
 }

@@ -3,6 +3,7 @@ package de.dhbw.reisedashboard.controller;
 import de.dhbw.reisedashboard.config.LoginInterceptor;
 import de.dhbw.reisedashboard.model.Benutzer;
 import de.dhbw.reisedashboard.service.BenutzerService;
+import de.dhbw.reisedashboard.service.EingabeFehler;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,7 +47,7 @@ public class LoginController {
             Benutzer benutzer = benutzerService.anlegen(vorname, nachname);
             session.setAttribute(LoginInterceptor.SESSION_BENUTZER, benutzer.getBenutzerID());
             return "redirect:/";
-        } catch (IllegalArgumentException e) {
+        } catch (EingabeFehler e) {
             // Leerer oder zu langer Name: zurueck zur Profil-Auswahl, die die Meldung einmal anzeigt.
             weiterleitung.addFlashAttribute("fehler", e.getMessage());
             return "redirect:/login";

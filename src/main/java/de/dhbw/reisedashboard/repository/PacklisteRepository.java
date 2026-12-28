@@ -16,6 +16,9 @@ public interface PacklisteRepository extends JpaRepository<Packliste, Integer> {
     List<Packliste> findByReiseOrderByPackeintragIDAsc(Reise reise);
 
     // Ein Packeintrag, aber nur innerhalb der angegebenen Reise. Verhindert, dass ueber die URL
-    // der Eintrag einer fremden Reise abgehakt wird.
+    // der Eintrag einer fremden Reise abgehakt oder geloescht wird.
     Optional<Packliste> findByPackeintragIDAndReise(Integer packeintragID, Reise reise);
+
+    // Die ganze Packliste einer Reise, fuer das Loeschen der Reise.
+    void deleteByReise(Reise reise);
 }

@@ -92,23 +92,27 @@ public class QuizService {
      * weg. Wuerde die Zahl der Fragen aus den abgegebenen Antworten kommen, ergaebe ein Formular
      * mit nur einer (richtigen) Antwort "1 von 1".
      *
-     * @return das gespeicherte Quiz-Ergebnis.
+     * @return das gespeicherte Quiz-Ergebnis und je Frage die Auswertung fuer die Ergebnisseite.
      */
     @Transactional
-    public Quiz auswerten(Benutzer benutzer, Lektion lektion, Map<Integer, String> antworten) {
+    public QuizAuswertung auswerten(Benutzer benutzer, Lektion lektion, Map<Integer, String> antworten) {
         List<Vokabel> vokabeln = vokabelRepository.findByLektion(lektion);
+        List<QuizAuswertung.Antwort> auswertung = new ArrayList<>();
         int punkte = 0;
         for (Vokabel vokabel : vokabeln) {
             String gewaehlt = antworten.get(vokabel.getVokabelID());
-            if (gewaehlt != null && gewaehlt.trim().equalsIgnoreCase(vokabel.getDeutsch())) {
+            boolean richtig = gewaehlt != null && gewaehlt.trim().equalsIgnoreCase(vokabel.getDeutsch());
+            if (richtig) {
                 punkte++;
             }
+            auswertung.add(new QuizAuswertung.Antwort(vokabel.getUebersetzung(),
+                    gewaehlt == null ? "" : gewaehlt, vokabel.getDeutsch(), richtig));
         }
 
         Quiz quiz = quizRepository.save(new Quiz(benutzer, lektion, punkte, vokabeln.size()));
         benutzer.setRang(benutzer.getRang() + punkte);
         benutzerRepository.save(benutzer);
-        return quiz;
+        return new QuizAuswertung(quiz, auswertung);
     }
 
     // Eine Quiz-Runde, aber nur wenn sie dem Benutzer gehoert. Leer, wenn es sie nicht gibt oder
@@ -117,13 +121,8 @@ public class QuizService {
         return quizRepository.findByQuizIDAndBenutzer(quizID, benutzer);
     }
 
-    // Die Highscore-Liste: alle Profile nach Rang absteigend.
+    // Die Highscore-Liste: alle Profile nach Rang absteigend, bei gleichem Rang nach Name.
     public List<Benutzer> highscore() {
-        return benutzerRepository.findAllByOrderByRangDesc();
-    }
-
-    // Die bisherigen Quiz-Runden eines Benutzers, die neueste zuerst.
-    public List<Quiz> verlauf(Benutzer benutzer) {
-        return quizRepository.findByBenutzerOrderByDatumDesc(benutzer);
+        return benutzerRepository.findAllByOrderByRangDescNachnameAscVornameAscBenutzerIDAsc();
     }
 }

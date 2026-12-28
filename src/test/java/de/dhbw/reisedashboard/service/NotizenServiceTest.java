@@ -3,12 +3,15 @@ package de.dhbw.reisedashboard.service;
 import de.dhbw.reisedashboard.model.Benutzer;
 import de.dhbw.reisedashboard.model.Notizen;
 import de.dhbw.reisedashboard.repository.BenutzerRepository;
+import de.dhbw.reisedashboard.repository.NotizenRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prueft den NotizenService: anlegen, auflisten, leere Notiz abweisen, und dass ein Profil
- * nur seine eigenen Notizen loeschen kann.
+ * Prueft den NotizenService: anlegen, auflisten (neueste zuerst), leere Notiz abweisen, und dass
+ * ein Profil nur seine eigenen Notizen sieht und loeschen kann.
  */
 @SpringBootTest
 @Transactional
@@ -27,6 +30,8 @@ class NotizenServiceTest {
     private NotizenService notizenService;
     @Autowired
     private BenutzerRepository benutzerRepository;
+    @Autowired
+    private NotizenRepository notizenRepository;
 
     private Benutzer michael;
     private Benutzer schayan;
@@ -47,8 +52,38 @@ class NotizenServiceTest {
     }
 
     @Test
+    void jedesProfilSiehtNurSeineEigenenNotizen() {
+        Notizen vonMichael = notizenService.hinzufuegen(michael, "Reisepass verlaengern");
+        Notizen vonSchayan = notizenService.hinzufuegen(schayan, "Adapter kaufen");
+
+        assertEquals(List.of(vonMichael), notizenService.notizenVon(michael));
+        assertEquals(List.of(vonSchayan), notizenService.notizenVon(schayan));
+    }
+
+    @Test
     void leereNotizWirdAbgewiesen() {
-        assertThrows(IllegalArgumentException.class, () -> notizenService.hinzufuegen(michael, "   "));
+        assertThrows(EingabeFehler.class, () -> notizenService.hinzufuegen(michael, "   "));
+    }
+
+    @Test
+    void neuesteNotizStehtZuerst() {
+        // Bewusst nicht in zeitlicher Reihenfolge gespeichert, sonst stimmte die Liste auch ohne Sortierung.
+        notizMitZeitpunkt("mittlere", LocalDateTime.of(2027, 3, 2, 10, 0));
+        notizMitZeitpunkt("neueste", LocalDateTime.of(2027, 3, 3, 10, 0));
+        notizMitZeitpunkt("aelteste", LocalDateTime.of(2027, 3, 1, 10, 0));
+
+        List<String> inhalte = notizenService.notizenVon(michael).stream().map(Notizen::getInhalt).toList();
+
+        assertEquals(List.of("neueste", "mittlere", "aelteste"), inhalte);
+    }
+
+    // Den Zeitpunkt setzt sonst die Entity beim Speichern selbst (Systemzeit), einen Setter gibt es
+    // nicht. Zwei direkt nacheinander angelegte Notizen laegen zu dicht beieinander fuer einen
+    // verlaesslichen Test, deshalb wird das Feld hier vorbelegt.
+    private void notizMitZeitpunkt(String inhalt, LocalDateTime erstelltAm) {
+        Notizen notiz = new Notizen(michael, inhalt);
+        ReflectionTestUtils.setField(notiz, "erstelltAm", erstelltAm);
+        notizenRepository.save(notiz);
     }
 
     @Test
@@ -69,7 +104,7 @@ class NotizenServiceTest {
 
     @Test
     void zuLangeNotizWirdAbgewiesenGenau255ZeichenGehen() {
-        IllegalArgumentException fehler = assertThrows(IllegalArgumentException.class,
+        EingabeFehler fehler = assertThrows(EingabeFehler.class,
                 () -> notizenService.hinzufuegen(michael, "n".repeat(256)));
         assertEquals("Eine Notiz darf höchstens 255 Zeichen haben.", fehler.getMessage());
         assertTrue(notizenService.notizenVon(michael).isEmpty());

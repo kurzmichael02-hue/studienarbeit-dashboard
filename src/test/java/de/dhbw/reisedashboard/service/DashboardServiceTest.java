@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Prueft, dass das Dashboard die richtigen Zahlen liefert: nur anstehende Reisen samt Budget, der
- * Packlisten-Fortschritt in Prozent, der je Sprache gezaehlte Lernfortschritt und die Zahl der
- * heute faelligen Vokabeln.
+ * Packlisten-Fortschritt in Prozent (abgerundet), der je Sprache gezaehlte Lernfortschritt und die
+ * Zahl der heute faelligen Vokabeln.
  */
 @SpringBootTest
 @Transactional
@@ -64,7 +64,8 @@ class DashboardServiceTest {
 
     @Test
     void zaehltNurAnstehendeReisenUndSummiertDerenBudget() {
-        LocalDate heute = LocalDate.now();
+        LocalDate heute = LocalDate.of(2027, 3, 10);
+        uhr.stelleAuf(heute);
         reiseService.reiseAnlegen(benutzer, sprache, "Moskau", "Russland",
                 new BigDecimal("200.00"), heute, heute.plusDays(5));
         reiseService.reiseAnlegen(benutzer, sprache, "Vergangenes", "Russland",
@@ -79,16 +80,82 @@ class DashboardServiceTest {
 
     @Test
     void packlisteProzentZaehltAbgehakteEintraege() {
-        LocalDate heute = LocalDate.now();
+        LocalDate heute = LocalDate.of(2027, 3, 10);
+        uhr.stelleAuf(heute);
         Reise reise = reiseService.reiseAnlegen(benutzer, sprache, "Moskau", "Russland",
                 new BigDecimal("100.00"), heute, heute.plusDays(3));
         reiseService.packeintragHinzufuegen(reise, "Reisepass");
         var zweiter = reiseService.packeintragHinzufuegen(reise, "Ladekabel");
-        reiseService.packeintragUmschalten(reise, zweiter.getPackeintragID()); // einer von zwei abgehakt
+        reiseService.packeintragSetzen(reise, zweiter.getPackeintragID(), true); // einer von zwei abgehakt
 
         DashboardDaten daten = dashboardService.fuer(benutzer);
 
         assertEquals(50, daten.packlisteProzent());
+    }
+
+    @Test
+    void reiseDieHeuteEndetStehtNochAnEineDieGesternEndeteNichtMehr() {
+        LocalDate heute = LocalDate.of(2027, 3, 10);
+        uhr.stelleAuf(heute);
+        reiseService.reiseAnlegen(benutzer, sprache, "Endet heute", "Russland",
+                new BigDecimal("300.00"), heute.minusDays(4), heute);
+        reiseService.reiseAnlegen(benutzer, sprache, "Endete gestern", "Russland",
+                new BigDecimal("700.00"), heute.minusDays(4), heute.minusDays(1));
+
+        DashboardDaten daten = dashboardService.fuer(benutzer);
+
+        assertEquals(1, daten.geplanteReisen());
+        assertEquals(1, daten.anstehendeReisen().size());
+        assertEquals("Endet heute", daten.anstehendeReisen().get(0).ziel());
+        assertEquals(0, new BigDecimal("300.00").compareTo(daten.gesamtbudget()));
+    }
+
+    @Test
+    void leerePacklisteGibtNullProzent() {
+        // Erst ganz ohne Reise, dann mit einer Reise ohne Eintraege: beide Male 0 von 0.
+        assertEquals(0, dashboardService.fuer(benutzer).packlisteProzent());
+
+        reiseService.reiseAnlegen(benutzer, sprache, "Moskau", "Russland",
+                new BigDecimal("100.00"), LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 13));
+
+        assertEquals(0, dashboardService.fuer(benutzer).packlisteProzent());
+    }
+
+    @Test
+    void packlisteProzentWirdAbgerundetUndZeigtHundertErstWennAllesErledigtIst() {
+        Reise reise = reiseService.reiseAnlegen(benutzer, sprache, "Moskau", "Russland",
+                new BigDecimal("100.00"), LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 13));
+        Integer letzter = null;
+        for (int i = 1; i <= 200; i++) {
+            Integer id = reiseService.packeintragHinzufuegen(reise, "Teil " + i).getPackeintragID();
+            if (i < 200) {
+                reiseService.packeintragSetzen(reise, id, true);
+            }
+            letzter = id;
+        }
+
+        // 199 von 200 sind 99,5 Prozent, kaufmaennisch gerundet stuende da schon 100.
+        assertEquals(99, dashboardService.fuer(benutzer).packlisteProzent());
+
+        reiseService.packeintragSetzen(reise, letzter, true);
+        assertEquals(100, dashboardService.fuer(benutzer).packlisteProzent());
+    }
+
+    @Test
+    void sprachfortschrittWirdAbgerundet() {
+        Lektion lektion = lektionRepository.save(new Lektion(sprache, "Testlektion"));
+        Vokabel erste = vokabelRepository.save(new Vokabel(lektion, "Hallo", "Privet", "Privet"));
+        Vokabel zweite = vokabelRepository.save(new Vokabel(lektion, "Danke", "Spasibo", "Spasibo"));
+        vokabelRepository.save(new Vokabel(lektion, "Ja", "Da", "Da"));
+        vokabelService.beantworten(benutzer, erste, true);
+        vokabelService.beantworten(benutzer, zweite, false);
+
+        DashboardDaten.SprachFortschritt fortschritt = dashboardService.fuer(benutzer).sprachFortschritt().stream()
+                .filter(s -> s.sprache().equals("Testsprache"))
+                .findFirst().orElseThrow();
+
+        // 2 von 3 sind 66,7 Prozent.
+        assertEquals(66, fortschritt.prozent());
     }
 
     @Test

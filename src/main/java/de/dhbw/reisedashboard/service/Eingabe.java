@@ -15,11 +15,11 @@ final class Eingabe {
     // Meldung, z.B. "Das Ziel".
     static String pflichttext(String wert, String feld) {
         if (wert == null || ohneUnsichtbares(wert).isBlank()) {
-            throw new IllegalArgumentException(feld + " darf nicht leer sein.");
+            throw new EingabeFehler(feld + " darf nicht leer sein.");
         }
         String sauber = wert.strip();
         if (sauber.length() > MAX_TEXTLAENGE) {
-            throw new IllegalArgumentException(feld + " darf höchstens " + MAX_TEXTLAENGE + " Zeichen haben.");
+            throw new EingabeFehler(feld + " darf höchstens " + MAX_TEXTLAENGE + " Zeichen haben.");
         }
         return sauber;
     }

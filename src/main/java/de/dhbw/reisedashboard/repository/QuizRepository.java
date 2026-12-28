@@ -5,7 +5,6 @@ import de.dhbw.reisedashboard.model.Quiz;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -13,9 +12,6 @@ import java.util.Optional;
  * Benutzer in einer Lektion erreicht hat.
  */
 public interface QuizRepository extends JpaRepository<Quiz, Integer> {
-
-    // Die Quiz-Runden eines Benutzers, die neueste zuerst.
-    List<Quiz> findByBenutzerOrderByDatumDesc(Benutzer benutzer);
 
     // Eine Quiz-Runde, aber nur wenn sie dem Benutzer gehoert. Lektion und Sprache kommen gleich
     // mit, weil die Ergebnisseite sie anzeigt und beim Rendern keine Datenbank-Sitzung mehr offen

@@ -38,11 +38,6 @@ public class VokabelService {
         this.uhr = uhr;
     }
 
-    // Alle Vokabeln einer Lektion.
-    public List<Vokabel> vokabelnVon(Lektion lektion) {
-        return vokabelRepository.findByLektion(lektion);
-    }
-
     /**
      * Die heute faelligen Vokabeln einer Lektion fuer einen Benutzer: alle, die er noch nie geuebt
      * hat, plus die, deren Wiederholungsabstand abgelaufen ist.

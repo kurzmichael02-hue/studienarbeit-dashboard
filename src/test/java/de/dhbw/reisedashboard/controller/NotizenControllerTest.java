@@ -14,6 +14,8 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -21,8 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Prueft das Loeschen von Notizen ueber die Route: die eigene geht weg, eine fremde gibt 404
- * und bleibt stehen.
+ * Prueft das Anlegen und Loeschen von Notizen ueber die Route: die eigene geht weg, eine fremde
+ * oder unbekannte gibt 404, und es bleibt stehen, was da war.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -63,6 +65,19 @@ class NotizenControllerTest {
     }
 
     @Test
+    void notizAnlegenLeitetZurueckAufDieListe() throws Exception {
+        mockMvc.perform(post("/notizen").session(sessionVon(michael)).param("inhalt", "Reisepass verlaengern"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/notizen"))
+                .andExpect(flash().attributeCount(0));
+
+        List<Notizen> notizen = notizenService.notizenVon(michael);
+        assertEquals(1, notizen.size());
+        assertEquals("Reisepass verlaengern", notizen.get(0).getInhalt());
+        assertEquals(0, notizenService.notizenVon(schayan).size());
+    }
+
+    @Test
     void leereNotizLeitetZurueckUndGibtEineMeldungMit() throws Exception {
         mockMvc.perform(post("/notizen").session(sessionVon(michael)).param("inhalt", "   "))
                 .andExpect(status().is3xxRedirection())
@@ -77,6 +92,16 @@ class NotizenControllerTest {
         Notizen notiz = notizenService.hinzufuegen(michael, "Reisepass verlaengern");
 
         mockMvc.perform(post("/notizen/" + notiz.getNotizID() + "/loeschen").session(sessionVon(schayan)))
+                .andExpect(status().isNotFound());
+
+        assertEquals(1, notizenService.notizenVon(michael).size());
+    }
+
+    @Test
+    void unbekannteNotizLoeschenGibtVierNullVier() throws Exception {
+        notizenService.hinzufuegen(michael, "Reisepass verlaengern");
+
+        mockMvc.perform(post("/notizen/999999/loeschen").session(sessionVon(michael)))
                 .andExpect(status().isNotFound());
 
         assertEquals(1, notizenService.notizenVon(michael).size());
