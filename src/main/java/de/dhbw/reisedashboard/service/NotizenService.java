@@ -8,10 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Geschaeftslogik rund um die Notizen. Notizen haengen am Benutzer, nicht an einer Reise,
- * damit man auch unabhaengig von einer Reise etwas festhalten kann.
- */
+/** Notizen haengen am Benutzer und nicht an einer Reise. */
 @Service
 public class NotizenService {
 
@@ -21,7 +18,6 @@ public class NotizenService {
         this.notizenRepository = notizenRepository;
     }
 
-    // Alle Notizen eines Benutzers, die neueste zuerst.
     public List<Notizen> notizenVon(Benutzer benutzer) {
         return notizenRepository.findByBenutzerOrderByErstelltAmDesc(benutzer);
     }
@@ -31,7 +27,6 @@ public class NotizenService {
         return notizenRepository.save(new Notizen(benutzer, Eingabe.pflichttext(inhalt, "Eine Notiz")));
     }
 
-    // Loescht eine Notiz, aber nur wenn sie dem Benutzer gehoert.
     @Transactional
     public void loeschen(Integer notizID, Benutzer benutzer) {
         Notizen notiz = notizenRepository.findByNotizIDAndBenutzer(notizID, benutzer)

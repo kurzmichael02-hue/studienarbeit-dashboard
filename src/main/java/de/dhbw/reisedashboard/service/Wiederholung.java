@@ -2,13 +2,7 @@ package de.dhbw.reisedashboard.service;
 
 import java.time.LocalDate;
 
-/**
- * Rechnet aus, wann eine Vokabel wieder abgefragt wird (Spaced Repetition nach Leitner).
- * Eine Vokabel sitzt in einem von fuenf Faechern. Richtig = ein Fach hoeher, laengere Pause.
- * Falsch = zurueck in Fach 1, morgen wieder. Bewusst ohne Datenbank, damit die Regel
- * fuer sich getestet werden kann; welche Vokabel in welchem Fach liegt, speichert der
- * Lernfortschritt des Benutzers (VokabelService).
- */
+/** Die Leitner-Regel ohne Datenbank, damit sie fuer sich getestet werden kann. */
 public final class Wiederholung {
 
     public static final int ERSTES_FACH = 1;
@@ -33,9 +27,6 @@ public final class Wiederholung {
         return termin == null || !termin.isAfter(heute);
     }
 
-    // Ab wann eine Karte im gegebenen Fach wieder faellig ist, ausgehend vom letzten Ueben.
-    // Fach 1 nach 1 Tag, Fach 2 nach 3 Tagen, usw. Damit laesst sich pruefen, ob eine Vokabel
-    // heute wieder abgefragt werden soll.
     public static LocalDate faelligAb(int fach, LocalDate letzteUebung) {
         pruefeFach(fach);
         return letzteUebung.plusDays(PAUSE_TAGE[fach - 1]);

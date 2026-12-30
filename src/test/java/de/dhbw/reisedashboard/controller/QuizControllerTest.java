@@ -32,12 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Prueft die Wege des QuizControllers: ohne Login kein Zugriff, ein abgeschicktes Quiz leitet zum
- * Ergebnis (mit der Auswertung je Frage als Flash-Attribut), und die Antworten kommen ueber die
- * Felder "antwort_<vokabelID>" bei der richtigen Frage an. Die GET-Ansichten werden nicht gerendert,
- * weil die Templates (Schayans Teil) noch fehlen.
- */
+/** Die GET-Ansichten werden nicht gerendert, weil die Templates noch fehlen. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -85,15 +80,13 @@ class QuizControllerTest {
         return "antwort_" + vokabel.getVokabelID();
     }
 
-    // Die Quiz-Runden des Testprofils. Eine eigene Abfrage dafuer hat das Repository nicht, die App
-    // selbst braucht nur die einzelne Runde.
+    // das Repository hat dafuer keine Abfrage, die App braucht nur die einzelne Runde
     private List<Quiz> rundenDesBenutzers() {
         return quizRepository.findAll().stream()
                 .filter(quiz -> quiz.getBenutzer().getBenutzerID().equals(benutzer.getBenutzerID()))
                 .toList();
     }
 
-    // Die eine Quiz-Runde, die der Test gerade abgeschickt hat.
     private Quiz gespeichertesQuiz() {
         List<Quiz> runden = rundenDesBenutzers();
         assertEquals(1, runden.size());

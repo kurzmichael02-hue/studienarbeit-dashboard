@@ -20,12 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
 
-/**
- * Steuert den Sprachlern-Teil: Sprache waehlen, Lektion waehlen, Vokabeltrainer. Der Trainer
- * zeigt die heute faelligen Vokabeln; eine Antwort (richtig/falsch) geht an den VokabelService,
- * der das Leitner-Fach anpasst. Welche Vokabel wann faellig ist, haengt am angemeldeten
- * Benutzer, den der LoginInterceptor aus der Session aufloest.
- */
+/** Sprache und Lektion waehlen, dann der Trainer mit den heute faelligen Vokabeln. */
 @Controller
 public class VokabelController {
 
@@ -43,14 +38,12 @@ public class VokabelController {
         this.vokabelRepository = vokabelRepository;
     }
 
-    // Sprachauswahl.
     @GetMapping("/lernen")
     public String sprachen(Model model) {
         model.addAttribute("sprachen", spracheRepository.findAll());
         return "sprachen";
     }
 
-    // Lektionen einer Sprache.
     @GetMapping("/lernen/sprache/{spracheId}")
     public String lektionen(@PathVariable Integer spracheId, Model model) {
         Sprache sprache = spracheRepository.findById(spracheId)
@@ -60,7 +53,6 @@ public class VokabelController {
         return "lektionen";
     }
 
-    // Vokabeltrainer: die heute faelligen Vokabeln der Lektion fuer den angemeldeten Benutzer.
     @GetMapping("/lernen/lektion/{lektionId}")
     public String trainer(@PathVariable Integer lektionId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, Model model) {
         Lektion lektion = lektion(lektionId);
@@ -69,12 +61,10 @@ public class VokabelController {
         return "vokabeltrainer";
     }
 
-    // Eine beantwortete Vokabel verbuchen und zurueck zum Trainer.
     @PostMapping("/lernen/lektion/{lektionId}/vokabel/{vokabelId}")
     public String beantworten(@PathVariable Integer lektionId, @PathVariable Integer vokabelId,
                               @RequestParam boolean richtig, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer) {
-        // Die Vokabel muss zur Lektion aus der Adresse gehoeren, sonst 404 wie bei jeder anderen
-        // Kennung, die nicht zusammenpasst.
+        // die Vokabel muss zur Lektion aus der Adresse gehoeren, sonst 404
         Vokabel vokabel = vokabelRepository.findByVokabelIDAndLektion(vokabelId, lektion(lektionId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         vokabelService.beantworten(benutzer, vokabel, richtig);

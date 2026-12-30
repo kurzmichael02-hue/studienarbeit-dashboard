@@ -15,15 +15,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Das Herzstueck des Sprachlernteils: welche Vokabeln sind heute faellig, und was passiert,
- * wenn der Nutzer eine Karte richtig oder falsch beantwortet. Die reine Leitner-Regel steht in
- * {@link Wiederholung}; dieser Service verbindet sie mit dem gespeicherten Lernfortschritt.
- *
- * In welchem der fuenf Faecher eine Vokabel fuer einen Benutzer liegt, steht im Feld "status"
- * des Lernfortschritts (als Zahl 1 bis 5). Eine Vokabel ohne Eintrag wurde noch nie geuebt und
- * startet in Fach 1.
- */
+/** Verbindet die Leitner-Regel mit dem Lernfortschritt, das Fach steht dort im Feld "status". */
 @Service
 public class VokabelService {
 
@@ -38,10 +30,6 @@ public class VokabelService {
         this.uhr = uhr;
     }
 
-    /**
-     * Die heute faelligen Vokabeln einer Lektion fuer einen Benutzer: alle, die er noch nie geuebt
-     * hat, plus die, deren Wiederholungsabstand abgelaufen ist.
-     */
     public List<Vokabel> faelligeVokabeln(Benutzer benutzer, Lektion lektion) {
         LocalDate heute = LocalDate.now(uhr);
         List<Vokabel> faellig = new ArrayList<>();
@@ -55,14 +43,7 @@ public class VokabelService {
         return faellig;
     }
 
-    /**
-     * Verarbeitet die Antwort auf eine Vokabel. Richtig = ein Fach hoeher (laengere Pause),
-     * falsch = zurueck in Fach 1. Legt den Lernfortschritt beim ersten Mal an.
-     *
-     * Gewertet wird nur, wenn die Karte heute faellig ist. Sonst schiebt ein Doppelklick oder
-     * "zurueck und noch einmal senden" eine Karte an einem Tag bis in Fach 5, obwohl sie nur
-     * einmal gewusst wurde. Eine nicht faellige Karte bleibt unveraendert.
-     */
+    // gewertet wird nur eine faellige Karte, sonst schiebt ein Doppelklick sie an einem Tag bis in Fach 5
     @Transactional
     public void beantworten(Benutzer benutzer, Vokabel vokabel, boolean richtig) {
         LocalDateTime jetzt = LocalDateTime.now(uhr);
@@ -84,8 +65,7 @@ public class VokabelService {
         lernfortschrittRepository.save(fortschritt);
     }
 
-    // Eine Vokabel ohne Lernfortschritt wurde noch nie geuebt und ist immer faellig. Sonst
-    // entscheidet der Abstand des Fachs, in dem sie liegt, gerechnet ab dem letzten Ueben.
+    // ohne Lernfortschritt nie geuebt, also immer faellig
     private boolean istFaellig(Lernfortschritt fortschritt, LocalDate heute) {
         if (fortschritt == null) {
             return true;
@@ -94,8 +74,7 @@ public class VokabelService {
         return Wiederholung.istFaellig(termin, heute);
     }
 
-    // Liest das Fach aus dem status-Feld. Faellt auf Fach 1 zurueck, falls dort mal etwas
-    // Unerwartetes steht, damit die Abfrage nie wegen eines kaputten Werts abbricht.
+    // faellt auf Fach 1 zurueck, falls im status mal etwas Unerwartetes steht
     private int fachAus(Lernfortschritt fortschritt) {
         try {
             int fach = Integer.parseInt(fortschritt.getStatus().trim());

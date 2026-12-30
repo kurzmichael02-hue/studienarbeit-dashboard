@@ -24,11 +24,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueft die Quiz-Logik: dass aus einer Lektion sinnvolle Fragen entstehen (auch aus einer kleinen
- * oder leeren), dass richtige Antworten gezaehlt werden und den Rang erhoehen, was die Auswertung je
- * Frage enthaelt, und dass die Highscore-Liste nach Rang und bei Gleichstand nach Name sortiert ist.
- */
 @SpringBootTest
 @Transactional
 class QuizServiceTest {

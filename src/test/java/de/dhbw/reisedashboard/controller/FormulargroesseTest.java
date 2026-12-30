@@ -13,11 +13,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
-/**
- * Die Grenze fuer Formulardaten setzt Tomcat durch, MockMvc kennt sie nicht. Deshalb laeuft hier
- * ein echter Server auf einem freien Port, mit eigener Datenbank, damit er den anderen Tests
- * nicht die Tabellen neu anlegt. Der Wert steht wie in der application.properties des Betriebs.
- */
+/** Die Grenze setzt Tomcat durch, MockMvc kennt sie nicht, deshalb ein echter Server mit eigener Datenbank. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "server.tomcat.max-http-form-post-size=16KB",
         "spring.datasource.url=jdbc:h2:mem:formulartest;DB_CLOSE_DELAY=-1"})

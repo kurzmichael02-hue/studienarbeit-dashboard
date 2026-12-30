@@ -27,11 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Prueft die Wege des VokabelControllers: ohne Login kein Zugriff, eine beantwortete Vokabel
- * leitet zurueck zum Trainer und landet im richtigen Fach, unbekannte Kennungen geben 404.
- * Die GET-Ansichten werden nicht gerendert (Templates fehlen noch).
- */
+/** Die GET-Ansichten werden nicht gerendert, weil die Templates noch fehlen. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

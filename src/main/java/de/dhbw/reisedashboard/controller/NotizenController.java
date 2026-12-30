@@ -16,10 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
 
-/**
- * Steuert die Notizen-Seite: eigene Notizen anzeigen, anlegen und loeschen. Jedes Profil
- * sieht und aendert nur seine eigenen Notizen (der angemeldete Benutzer kommt vom LoginInterceptor).
- */
+/** Die Notizen-Seite, jedes Profil sieht und aendert nur seine eigenen Notizen. */
 @Controller
 public class NotizenController {
 
@@ -41,7 +38,6 @@ public class NotizenController {
         try {
             notizenService.hinzufuegen(benutzer, inhalt);
         } catch (EingabeFehler e) {
-            // Leere oder zu lange Notiz: zurueck auf die Liste, die Seite zeigt die Meldung einmal an ("fehler").
             weiterleitung.addFlashAttribute("fehler", e.getMessage());
         }
         return "redirect:/notizen";
@@ -49,8 +45,7 @@ public class NotizenController {
 
     @PostMapping("/notizen/{notizId}/loeschen")
     public String loeschen(@PathVariable Integer notizId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer) {
-        // Fremde oder nicht vorhandene Notiz: fuer den Aufrufer beides "nicht gefunden",
-        // sonst kaeme hier ein 500er raus.
+        // fremde oder unbekannte Notiz: 404 statt 500
         try {
             notizenService.loeschen(notizId, benutzer);
         } catch (IllegalArgumentException e) {

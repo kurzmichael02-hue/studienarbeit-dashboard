@@ -32,11 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueft den ReiseService gegen die echte H2-Datenbank: anlegen, aendern, loeschen, Budget rechnen,
- * und dass unsinnige Daten abgewiesen werden. @Transactional macht jeden Test nach
- * dem Durchlauf rueckgaengig, damit die Tests sich nicht gegenseitig beeinflussen.
- */
+/** Laeuft gegen die echte H2-Datenbank, @Transactional macht jeden Test danach rueckgaengig. */
 @SpringBootTest
 @Transactional
 class ReiseServiceTest {

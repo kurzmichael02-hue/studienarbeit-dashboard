@@ -22,11 +22,6 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * Prueft, dass das Dashboard die richtigen Zahlen liefert: nur anstehende Reisen samt Budget, der
- * Packlisten-Fortschritt in Prozent (abgerundet), der je Sprache gezaehlte Lernfortschritt und die
- * Zahl der heute faelligen Vokabeln.
- */
 @SpringBootTest
 @Transactional
 class DashboardServiceTest {

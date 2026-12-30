@@ -15,11 +15,7 @@ import java.net.http.HttpResponse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Das Sitzungs-Cookie setzt Tomcat, MockMvc verschickt keins. Deshalb laeuft auch hier ein echter
- * Server auf einem freien Port mit eigener Datenbank. Der Wert steht wie in der
- * application.properties des Betriebs.
- */
+/** Das Sitzungs-Cookie setzt Tomcat, MockMvc verschickt keins, deshalb ein echter Server. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "server.servlet.session.cookie.same-site=strict",
         "spring.datasource.url=jdbc:h2:mem:cookietest;DB_CLOSE_DELAY=-1"})

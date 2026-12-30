@@ -10,23 +10,17 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Datenzugriff auf die Ausgaben einer Reise.
- */
 public interface AusgabeRepository extends JpaRepository<Ausgabe, Integer> {
 
-    // Ausgaben einer Reise, die neueste zuerst.
     List<Ausgabe> findByReiseOrderByDatumDesc(Reise reise);
 
-    // Eine Ausgabe, aber nur innerhalb der angegebenen Reise. Verhindert, dass ueber die URL
-    // die Ausgabe einer fremden Reise geaendert oder geloescht wird.
+    // nur innerhalb der Reise, damit ueber die URL keine fremde Ausgabe geaendert wird
     Optional<Ausgabe> findByAusgabeIDAndReise(Integer ausgabeID, Reise reise);
 
-    // Alle Ausgaben einer Reise, fuer das Loeschen der Reise.
+    // fuer das Loeschen der Reise
     void deleteByReise(Reise reise);
 
-    // Summe aller Ausgaben einer Reise. coalesce liefert 0 statt null, wenn es noch keine gibt,
-    // damit die Budget-Rechnung im Service nicht auf null pruefen muss.
+    // coalesce liefert 0 statt null, wenn es noch keine Ausgabe gibt
     @Query("select coalesce(sum(a.betrag), 0) from Ausgabe a where a.reise = :reise")
     BigDecimal summeBetrag(@Param("reise") Reise reise);
 }

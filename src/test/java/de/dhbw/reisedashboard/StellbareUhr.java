@@ -9,16 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
-/**
- * Die Uhr fuer die Tests. Solange nichts gestellt ist, laeuft sie wie die Systemuhr; ein Test kann
- * sie auf einen Tag stellen und Tage vergehen lassen, um die Faelligkeit der Vokabeln zu pruefen.
- *
- * Als @Primary-Komponente ersetzt sie die Uhr aus ZeitConfig in allen Tests. Das ist Absicht:
- * mit @MockitoBean oder einer importierten Testkonfiguration bekaeme die Testklasse einen eigenen
- * Spring-Kontext, also einen weiteren Start und einen weiteren Schema-Aufbau gegen dieselbe
- * In-Memory-Datenbank.
- * Wer die Uhr stellt, setzt sie in @AfterEach wieder zurueck.
- */
+/** Uhr fuer alle Tests (@Primary, kein eigener Kontext). Wer sie stellt, setzt sie in @AfterEach zurueck. */
 @Component
 @Primary
 public class StellbareUhr extends Clock {

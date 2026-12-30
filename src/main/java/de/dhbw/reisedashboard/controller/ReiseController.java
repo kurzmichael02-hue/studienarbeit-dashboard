@@ -25,12 +25,7 @@ import java.time.LocalTime;
 
 import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
 
-/**
- * Steuert die Reise-Seiten: Liste, neue Reise, Detailansicht mit Tagesplan, Budget und Packliste,
- * dazu das Bearbeiten und Loeschen der Reise und ihrer Eintraege.
- * Der Controller bekommt den angemeldeten Benutzer vom LoginInterceptor und laesst den ReiseService
- * die eigentliche Arbeit machen; hier wird nur zwischen Browser und Service vermittelt.
- */
+/** Die Reise-Seiten, die Arbeit macht der ReiseService. */
 @Controller
 public class ReiseController {
 
@@ -42,21 +37,18 @@ public class ReiseController {
         this.spracheRepository = spracheRepository;
     }
 
-    // Laedt eine Reise nur dann, wenn sie dem angemeldeten Benutzer gehoert. Sonst 404, damit kein
-    // Profil ueber die URL (z.B. /reisen/5) an die Reise eines anderen Profils kommt.
+    // nur die eigene Reise, sonst 404: ueber die URL kommt kein Profil an fremde Reisen
     private Reise eigeneReise(Integer reiseId, Benutzer benutzer) {
         return reiseService.reiseFuerBenutzer(reiseId, benutzer)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    // Liste der eigenen Reisen.
     @GetMapping("/reisen")
     public String liste(@RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, Model model) {
         model.addAttribute("reisen", reiseService.reisenVonBenutzer(benutzer));
         return "reisen";
     }
 
-    // Formular fuer eine neue Reise. Die Sprachauswahl kommt aus der Datenbank.
     @GetMapping("/reisen/neu")
     public String neuForm(Model model) {
         model.addAttribute("sprachen", spracheRepository.findAll());
@@ -77,14 +69,11 @@ public class ReiseController {
             Reise reise = reiseService.reiseAnlegen(benutzer, sprache, ziel, land, budget, startdatum, enddatum);
             return "redirect:/reisen/" + reise.getReiseID();
         } catch (EingabeFehler e) {
-            // Eingabe abgelehnt (leeres Ziel, Enddatum vor Startdatum, negatives Budget ...):
-            // zurueck aufs Formular, das die Meldung einmal anzeigt ("fehler").
             weiterleitung.addFlashAttribute("fehler", e.getMessage());
             return "redirect:/reisen/neu";
         }
     }
 
-    // Detailansicht mit Tagesplan, Budget und Packliste.
     @GetMapping("/reisen/{reiseId}")
     public String detail(@PathVariable Integer reiseId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, Model model) {
         Reise reise = eigeneReise(reiseId, benutzer);
@@ -96,7 +85,6 @@ public class ReiseController {
         return "reise-detail";
     }
 
-    // Formular zum Bearbeiten: dieselben Felder wie bei der neuen Reise, vorbelegt aus "reise".
     @GetMapping("/reisen/{reiseId}/bearbeiten")
     public String bearbeitenForm(@PathVariable Integer reiseId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer,
                                  Model model) {
@@ -149,7 +137,7 @@ public class ReiseController {
     public String aktivitaetLoeschen(@PathVariable Integer reiseId, @PathVariable Integer aktivitaetId,
                                      @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer) {
         Reise reise = eigeneReise(reiseId, benutzer);
-        // Unbekannte Aktivitaet oder eine aus einer anderen Reise: 404 wie beim Packeintrag.
+        // unbekannt oder aus einer anderen Reise: 404
         try {
             reiseService.aktivitaetLoeschen(reise, aktivitaetId);
         } catch (IllegalArgumentException e) {
@@ -175,8 +163,7 @@ public class ReiseController {
                                     @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer,
                                     @RequestParam String kategorie,
                                     @RequestParam BigDecimal betrag, RedirectAttributes weiterleitung) {
-        // Die Ausgabe wird vorab geholt: gibt es sie in dieser Reise nicht, endet die Anfrage
-        // mit 404, bevor die Eingabe ueberhaupt geprueft wird.
+        // vorab holen: fehlt die Ausgabe in dieser Reise, gibt es 404 vor der Eingabepruefung
         Ausgabe ausgabe = reiseService.ausgabeFuerReise(ausgabeId, eigeneReise(reiseId, benutzer))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         try {
@@ -210,16 +197,13 @@ public class ReiseController {
         return "redirect:/reisen/" + reiseId;
     }
 
-    // Der Pfad heisst noch "umschalten", gesetzt wird aber der mitgeschickte Zustand: das Formular
-    // schickt erledigt=true oder false, ein zweites Absenden aendert dann nichts mehr. Fehlt der
-    // Parameter, antwortet Spring mit 400.
+    // heisst noch "umschalten", setzt aber erledigt=true/false: doppelt absenden aendert nichts
     @PostMapping("/reisen/{reiseId}/packliste/{packeintragId}/umschalten")
     public String packeintragSetzen(@PathVariable Integer reiseId, @PathVariable Integer packeintragId,
                                     @RequestParam boolean erledigt,
                                     @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer) {
         Reise reise = eigeneReise(reiseId, benutzer);
-        // Unbekannter Eintrag oder einer aus einer anderen Reise: wie bei den Notizen 404,
-        // sonst kaeme hier ein 500er raus.
+        // unbekannt oder aus einer anderen Reise: 404 statt 500
         try {
             reiseService.packeintragSetzen(reise, packeintragId, erledigt);
         } catch (IllegalArgumentException e) {

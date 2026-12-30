@@ -21,15 +21,13 @@ public class LoginController {
         this.benutzerService = benutzerService;
     }
 
-    // Zeigt die Profil-Auswahl. Die Liste der Benutzer kommt aus der Datenbank in die Oberflaeche.
     @GetMapping("/login")
     public String login(Model model) {
         model.addAttribute("benutzer", benutzerService.alle());
         return "login";
     }
 
-    // Meldet den gewaehlten Benutzer an. Nur wenn es das Profil wirklich gibt, sonst zurueck
-    // zur Auswahl (kein Geist-Profil in die Session).
+    // nur wenn es das Profil gibt, sonst kaeme ein Geist-Profil in die Session
     @PostMapping("/login")
     public String anmelden(@RequestParam Integer benutzerId, HttpSession session) {
         if (benutzerService.finden(benutzerId).isEmpty()) {
@@ -39,7 +37,6 @@ public class LoginController {
         return "redirect:/";
     }
 
-    // Legt ein neues Profil an (Rang 0) und meldet es gleich an.
     @PostMapping("/benutzer/neu")
     public String neuesProfil(@RequestParam String vorname, @RequestParam String nachname, HttpSession session,
                               RedirectAttributes weiterleitung) {
@@ -48,7 +45,6 @@ public class LoginController {
             session.setAttribute(LoginInterceptor.SESSION_BENUTZER, benutzer.getBenutzerID());
             return "redirect:/";
         } catch (EingabeFehler e) {
-            // Leerer oder zu langer Name: zurueck zur Profil-Auswahl, die die Meldung einmal anzeigt.
             weiterleitung.addFlashAttribute("fehler", e.getMessage());
             return "redirect:/login";
         }

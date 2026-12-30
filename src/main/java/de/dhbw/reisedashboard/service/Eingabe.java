@@ -1,9 +1,6 @@
 package de.dhbw.reisedashboard.service;
 
-/**
- * Prueft Texteingaben, bevor sie in die Datenbank gehen. Die Textspalten sind VARCHAR(255);
- * ohne die Pruefung hier kaeme ein zu langer Wert erst als Datenbankfehler (500) zurueck.
- */
+/** Prueft Texte vor dem Speichern, ein zu langer Wert gaebe sonst einen Datenbankfehler (500). */
 final class Eingabe {
 
     static final int MAX_TEXTLAENGE = 255;
@@ -11,8 +8,7 @@ final class Eingabe {
     private Eingabe() {
     }
 
-    // Liefert den Wert ohne Leerraum am Rand. "feld" steht mit Artikel am Satzanfang der
-    // Meldung, z.B. "Das Ziel".
+    // "feld" steht mit Artikel am Anfang der Meldung, z.B. "Das Ziel"
     static String pflichttext(String wert, String feld) {
         if (wert == null || ohneUnsichtbares(wert).isBlank()) {
             throw new EingabeFehler(feld + " darf nicht leer sein.");
@@ -24,8 +20,7 @@ final class Eingabe {
         return sauber;
     }
 
-    // isBlank kennt das geschuetzte Leerzeichen und Zeichen ohne Breite nicht. Ein Name aus
-    // lauter solchen Zeichen ginge sonst als Text durch und stuende leer in der Liste.
+    // isBlank kennt das geschuetzte Leerzeichen und Zeichen ohne Breite nicht
     private static String ohneUnsichtbares(String wert) {
         return wert.replaceAll("[\\p{Cf}\\p{Z}\\u3164]", "");
     }

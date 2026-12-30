@@ -23,17 +23,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Geschaeftslogik rund um eine Reise: anlegen, aendern und loeschen, den Tagesplan liefern und
- * den Budgetstand ausrechnen. Die Logik liegt bewusst hier und nicht im Controller, damit sie
- * ohne Browser getestet werden kann und die Oberflaeche austauschbar bleibt (siehe
- * Schichtenarchitektur).
- */
+/** Die Logik rund um eine Reise, hier statt im Controller, damit sie ohne Browser testbar ist. */
 @Service
 public class ReiseService {
 
-    // Ein vertipptes Jahr (0027 statt 2027) soll nicht als 2000 Jahre lange Reise in der Datenbank
-    // landen.
+    // ein vertipptes Jahr (0027 statt 2027) soll nicht in der Datenbank landen
     private static final LocalDate FRUEHESTES_DATUM = LocalDate.of(2000, 1, 1);
     private static final LocalDate SPAETESTES_DATUM = LocalDate.of(2100, 12, 31);
 
@@ -57,11 +51,6 @@ public class ReiseService {
         this.uhr = uhr;
     }
 
-    /**
-     * Legt eine neue Reise an. Prueft vorher, dass Ziel und Land ausgefuellt sind, das Enddatum
-     * nicht vor dem Startdatum liegt und das Budget nicht negativ ist, sonst speichert die
-     * Datenbank Unsinn.
-     */
     @Transactional
     public Reise reiseAnlegen(Benutzer benutzer, Sprache sprache, String ziel, String land,
                               BigDecimal budget, LocalDate startdatum, LocalDate enddatum) {
@@ -72,11 +61,7 @@ public class ReiseService {
         return reiseRepository.save(reise);
     }
 
-    /**
-     * Aendert eine Reise. Es gelten dieselben Pruefungen wie beim Anlegen. Dazu darf keine
-     * Aktivitaet aus dem Tagesplan fallen: wer die Reise kuerzt oder verschiebt, muss die
-     * betroffenen Aktivitaeten vorher loeschen. Geprueft wird alles, bevor die Reise angefasst wird.
-     */
+    // keine Aktivitaet darf aus dem neuen Zeitraum fallen, geprueft wird vor dem Aendern
     @Transactional
     public Reise reiseAendern(Reise reise, Sprache sprache, String ziel, String land,
                               BigDecimal budget, LocalDate startdatum, LocalDate enddatum) {
@@ -99,9 +84,7 @@ public class ReiseService {
         return reiseRepository.save(reise);
     }
 
-    // Loescht eine Reise mit Tagesplan, Ausgaben und Packliste. Die Entities kennen keine Kaskade
-    // von der Reise zu ihren Eintraegen, und deren Fremdschluessel ist Pflicht. Deshalb muessen
-    // die Eintraege hier zuerst weg, sonst lehnt die Datenbank das Loeschen der Reise ab.
+    // die Entities haben keine Kaskade, also erst die Eintraege loeschen (Fremdschluessel)
     @Transactional
     public void reiseLoeschen(Reise reise) {
         aktivitaetRepository.deleteByReise(reise);
@@ -110,18 +93,14 @@ public class ReiseService {
         reiseRepository.delete(reise);
     }
 
-    // Alle Reisen eines Benutzers, die naechste zuerst.
     public List<Reise> reisenVonBenutzer(Benutzer benutzer) {
         return reiseRepository.findByBenutzerOrderByStartdatumAsc(benutzer);
     }
 
-    // Eine Reise, aber nur wenn sie dem Benutzer gehoert. Leer, wenn es sie nicht gibt oder sie
-    // einem anderen Profil gehoert; der Controller macht daraus ein 404.
     public Optional<Reise> reiseFuerBenutzer(Integer reiseID, Benutzer benutzer) {
         return reiseRepository.findByReiseIDAndBenutzer(reiseID, benutzer);
     }
 
-    // Tagesplan einer Reise, chronologisch sortiert.
     public List<Aktivitaet> tagesplan(Reise reise) {
         return aktivitaetRepository.findByReiseOrderByDatumAscUhrzeitAsc(reise);
     }
@@ -135,8 +114,6 @@ public class ReiseService {
         return aktivitaetRepository.save(new Aktivitaet(reise, datum, uhrzeit, titel));
     }
 
-    // Loescht eine Aktivitaet aus dem Tagesplan. Gesucht wird sie wie der Packeintrag innerhalb
-    // der uebergebenen Reise.
     @Transactional
     public void aktivitaetLoeschen(Reise reise, Integer aktivitaetID) {
         Aktivitaet aktivitaet = aktivitaetRepository.findByAktivitaetIDAndReise(aktivitaetID, reise)
@@ -144,7 +121,6 @@ public class ReiseService {
         aktivitaetRepository.delete(aktivitaet);
     }
 
-    // Alle Ausgaben einer Reise, die neueste zuerst.
     public List<Ausgabe> ausgaben(Reise reise) {
         return ausgabeRepository.findByReiseOrderByDatumDesc(reise);
     }
@@ -156,14 +132,11 @@ public class ReiseService {
         return ausgabeRepository.save(new Ausgabe(reise, kategorie, betrag, LocalDateTime.now(uhr)));
     }
 
-    // Eine Ausgabe, aber nur innerhalb der uebergebenen Reise. Leer, wenn es sie nicht gibt oder
-    // sie zu einer anderen Reise gehoert; der Controller macht daraus ein 404.
     public Optional<Ausgabe> ausgabeFuerReise(Integer ausgabeID, Reise reise) {
         return ausgabeRepository.findByAusgabeIDAndReise(ausgabeID, reise);
     }
 
-    // Aendert Kategorie und Betrag einer Ausgabe. Das Datum bleibt stehen: es haelt fest, wann die
-    // Ausgabe eingetragen wurde, und danach ist die Liste sortiert.
+    // das Datum bleibt, es haelt fest, wann die Ausgabe eingetragen wurde
     @Transactional
     public Ausgabe ausgabeAendern(Ausgabe ausgabe, String kategorie, BigDecimal betrag) {
         kategorie = Eingabe.pflichttext(kategorie, "Die Kategorie");
@@ -180,17 +153,12 @@ public class ReiseService {
         ausgabeRepository.delete(ausgabe);
     }
 
-    /**
-     * Rechnet den Budgetstand aus: geplantes Budget minus Summe der Ausgaben.
-     * Das ist der Wert, den die Reise-Detailansicht anzeigt.
-     */
     public BudgetStand budgetStand(Reise reise) {
         BigDecimal ausgegeben = ausgabeRepository.summeBetrag(reise);
         BigDecimal verbleibend = reise.getBudget().subtract(ausgegeben);
         return new BudgetStand(reise.getBudget(), ausgegeben, verbleibend);
     }
 
-    // Die Packliste einer Reise in der Reihenfolge, in der die Eintraege angelegt wurden.
     public List<Packliste> packliste(Reise reise) {
         return packlisteRepository.findByReiseOrderByPackeintragIDAsc(reise);
     }
@@ -201,12 +169,8 @@ public class ReiseService {
         return packlisteRepository.save(new Packliste(reise, bezeichnung, false));
     }
 
-    // Setzt einen Packlisten-Eintrag auf erledigt oder offen. Der gewuenschte Zustand kommt mit,
-    // statt hier umzuschalten: ein doppeltes Antippen oder ein erneut gesendetes Formular dreht
-    // den Haken sonst wieder zurueck. Der Eintrag wird innerhalb der uebergebenen Reise gesucht,
-    // damit kein fremder Eintrag ueber die URL geaendert werden kann.
-    // Ohne save: der Eintrag wird in dieser Transaktion geladen, die Aenderung geht beim Abschluss
-    // von selbst in die Datenbank.
+    // Zustand kommt mit statt umzuschalten, sonst dreht ein doppelt gesendetes Formular den Haken zurueck.
+    // Kein save noetig, der Eintrag haengt an der Transaktion.
     @Transactional
     public void packeintragSetzen(Reise reise, Integer packeintragID, boolean erledigt) {
         Packliste eintrag = packlisteRepository.findByPackeintragIDAndReise(packeintragID, reise)
@@ -221,8 +185,7 @@ public class ReiseService {
         packlisteRepository.delete(eintrag);
     }
 
-    // Was fuer eine neue und fuer eine geaenderte Reise gleichermassen gilt. Zurueck kommt das
-    // gerundete Budget.
+    // gilt fuer neue und geaenderte Reisen, zurueck kommt das gerundete Budget
     private BigDecimal pruefeZeitraumUndBudget(LocalDate startdatum, LocalDate enddatum, BigDecimal budget) {
         if (enddatum.isBefore(startdatum)) {
             throw new EingabeFehler("Das Enddatum liegt vor dem Startdatum.");
@@ -243,14 +206,10 @@ public class ReiseService {
         return pruefeBetragsgroesse(betrag);
     }
 
-    // Budget und Ausgaben liegen in NUMERIC(12,2)-Spalten, also hoechstens 10 Stellen vor dem
-    // Komma. Gezaehlt wird am Ende am gerundeten Betrag, weil 9999999999,999 beim Speichern auf
-    // elf Stellen aufrunden wuerde. Zurueck kommt der gerundete Betrag, damit genau der gespeichert wird,
-    // der geprueft wurde, und nicht erst die Datenbank die dritte Nachkommastelle abschneidet.
+    // NUMERIC(12,2) hat hoechstens 10 Stellen vor dem Komma. Gezaehlt wird am gerundeten Betrag,
+    // weil 9999999999,999 beim Speichern auf elf Stellen aufrundet.
     private BigDecimal pruefeBetragsgroesse(BigDecimal betrag) {
-        // Davor eine grobe Pruefung an der unveraenderten Zahl. 1E500000000 ist nur eine Ziffer mit Exponent,
-        // setScale schreibt die Zahl aber aus und rechnet dann minutenlang an einer halben
-        // Milliarde Stellen. Dasselbe gilt in die andere Richtung fuer 1E-500000000.
+        // grobe Pruefung vorab: an 1E500000000 rechnet setScale sonst minutenlang
         long stellenVorKomma = (long) betrag.precision() - betrag.scale();
         if (stellenVorKomma > 10) {
             throw new EingabeFehler("Der Betrag ist zu groß.");

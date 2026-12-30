@@ -1,6 +1,7 @@
 package de.dhbw.reisedashboard.config;
 
 import de.dhbw.reisedashboard.service.BenutzerService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -9,13 +10,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
 
     private final BenutzerService benutzerService;
+    private final String erlaubteHosts;
 
-    public WebConfig(BenutzerService benutzerService) {
+    public WebConfig(BenutzerService benutzerService,
+                     @Value("${reisedashboard.erlaubte-hosts:}") String erlaubteHosts) {
         this.benutzerService = benutzerService;
+        this.erlaubteHosts = erlaubteHosts;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // Host und Herkunft zuerst, gilt auch fuer die Pfade ohne Sitzung
+        registry.addInterceptor(new HerkunftsInterceptor(erlaubteHosts)).addPathPatterns("/**");
         registry.addInterceptor(new LoginInterceptor(benutzerService))
                 .addPathPatterns("/**")
                 // Login-Seite selbst, das Anlegen eines neuen Profils, Logout und die statischen

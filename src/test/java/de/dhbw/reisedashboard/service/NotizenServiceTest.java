@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueft den NotizenService: anlegen, auflisten (neueste zuerst), leere Notiz abweisen, und dass
- * ein Profil nur seine eigenen Notizen sieht und loeschen kann.
- */
 @SpringBootTest
 @Transactional
 class NotizenServiceTest {
@@ -67,7 +63,7 @@ class NotizenServiceTest {
 
     @Test
     void neuesteNotizStehtZuerst() {
-        // Bewusst nicht in zeitlicher Reihenfolge gespeichert, sonst stimmte die Liste auch ohne Sortierung.
+        // nicht in zeitlicher Reihenfolge gespeichert, sonst stimmte die Liste auch ohne Sortierung
         notizMitZeitpunkt("mittlere", LocalDateTime.of(2027, 3, 2, 10, 0));
         notizMitZeitpunkt("neueste", LocalDateTime.of(2027, 3, 3, 10, 0));
         notizMitZeitpunkt("aelteste", LocalDateTime.of(2027, 3, 1, 10, 0));
@@ -77,9 +73,7 @@ class NotizenServiceTest {
         assertEquals(List.of("neueste", "mittlere", "aelteste"), inhalte);
     }
 
-    // Den Zeitpunkt setzt sonst die Entity beim Speichern selbst (Systemzeit), einen Setter gibt es
-    // nicht. Zwei direkt nacheinander angelegte Notizen laegen zu dicht beieinander fuer einen
-    // verlaesslichen Test, deshalb wird das Feld hier vorbelegt.
+    // die Entity setzt den Zeitpunkt sonst selbst, zwei Notizen laegen dann zu dicht beieinander
     private void notizMitZeitpunkt(String inhalt, LocalDateTime erstelltAm) {
         Notizen notiz = new Notizen(michael, inhalt);
         ReflectionTestUtils.setField(notiz, "erstelltAm", erstelltAm);

@@ -33,16 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Im Betrieb laedt der Controller die Reise, und erst danach oeffnet der ReiseService seine
- * Transaktion. Die Reise ist dann von der Datenbank-Sitzung losgeloest (open-in-view ist aus).
- * Die anderen Tests laufen mit @Transactional in einer einzigen Sitzung und sehen diesen Fall
- * nie. Sie schreiben auch nie endgueltig in die Datenbank, ein Loeschen, das erst dabei am
- * Fremdschluessel scheitert, fiele dort nur durch ein eigenes flush auf.
- *
- * Die Klasse laeuft deshalb wie LazyBeziehungenTest OHNE @Transactional. Dafuer rollt hier
- * nichts zurueck: die Testdaten haben eigene Namen und werden in @AfterEach wieder geloescht.
- */
+/** Ohne @Transactional, damit die Reise wie im Betrieb losgeloest ist; die Testdaten loescht @AfterEach. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class LosgeloesteReiseTest {
@@ -132,8 +123,7 @@ class LosgeloesteReiseTest {
         assertEquals(0, new BigDecimal("89.90").compareTo(reiseService.budgetStand(reise).ausgegeben()));
     }
 
-    // packeintragSetzen ruft kein save auf. Der Haken muss trotzdem in der Datenbank ankommen,
-    // sobald die Transaktion des Service endet.
+    // packeintragSetzen ruft kein save auf, der Haken muss trotzdem ankommen
     @Test
     void abgehakterPackeintragStehtInDerDatenbank() throws Exception {
         String pfad = "/reisen/" + reise.getReiseID() + "/packliste/" + eintrag.getPackeintragID() + "/umschalten";

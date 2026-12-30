@@ -22,12 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Stellt die Zahlen fuer die Startseite zusammen: anstehende Reisen, Gesamtbudget, geuebte Vokabeln,
- * Packlisten-Fortschritt und je Sprache den Lernfortschritt. Die Werte werden aus den vorhandenen
- * Repositories und dem {@link ReiseService} und {@link VokabelService} abgeleitet, damit die Logik
- * an einer Stelle liegt und ohne Oberflaeche getestet werden kann.
- */
+/** Rechnet die Zahlen fuer die Startseite aus. */
 @Service
 public class DashboardService {
 
@@ -52,13 +47,10 @@ public class DashboardService {
         this.uhr = uhr;
     }
 
-    /**
-     * Rechnet die Dashboard-Werte fuer einen Benutzer aus. Als "anstehend" gilt eine Reise, deren
-     * Enddatum nicht in der Vergangenheit liegt.
-     */
+    // "anstehend" heisst: das Enddatum liegt nicht in der Vergangenheit
     @Transactional(readOnly = true)
     public DashboardDaten fuer(Benutzer benutzer) {
-        // Dieselbe Uhr wie im VokabelService, damit "anstehend" und "heute faellig" vom selben Tag ausgehen.
+        // dieselbe Uhr wie im VokabelService, damit beide vom selben Tag ausgehen
         LocalDate heute = LocalDate.now(uhr);
 
         List<Reise> reisen = reiseService.reisenVonBenutzer(benutzer);
@@ -101,7 +93,6 @@ public class DashboardService {
                 packlisteProzent, faelligeHeute, anstehend, sprachFortschritt);
     }
 
-    // Anteil der abgehakten Packlisten-Eintraege ueber alle Reisen des Benutzers.
     private int packlisteProzent(List<Reise> reisen) {
         int gesamt = 0;
         int erledigt = 0;
@@ -116,9 +107,7 @@ public class DashboardService {
         return prozent(erledigt, gesamt);
     }
 
-    // Abgerundeter Prozentwert, 0 wenn es nichts zu zaehlen gibt (statt Division durch null).
-    // Abgerundet und nicht kaufmaennisch gerundet, damit 199 von 200 als 99 erscheint: 100 steht
-    // erst da, wenn wirklich alles erledigt ist.
+    // abgerundet, damit 100 erst dasteht, wenn wirklich alles erledigt ist (199 von 200 = 99)
     private int prozent(int teil, int gesamt) {
         if (gesamt == 0) {
             return 0;

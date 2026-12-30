@@ -10,11 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Geschaeftslogik rund um die Benutzer-Profile. Beim Login gibt es kein Passwort,
- * man waehlt ein Profil aus der Liste (wie am Fernseher). Dieser Service liefert die
- * Liste, legt neue Profile an und loest den in der Session gewaehlten Benutzer auf.
- */
+/** Profile ohne Passwort: Liste liefern, neue anlegen und den Benutzer der Session aufloesen. */
 @Service
 public class BenutzerService {
 
@@ -24,7 +20,6 @@ public class BenutzerService {
         this.benutzerRepository = benutzerRepository;
     }
 
-    // Alle Profile fuer die Auswahl auf der Login-Seite, nach Name sortiert.
     public List<Benutzer> alle() {
         return benutzerRepository.findAllByOrderByNachnameAscVornameAscBenutzerIDAsc();
     }
@@ -36,10 +31,7 @@ public class BenutzerService {
         return benutzerRepository.findById(benutzerID);
     }
 
-    /**
-     * Legt ein neues Profil an. Neue Profile starten mit Rang 0; der Rang waechst
-     * erst ueber das Lernen (Highscore), deshalb wird er hier nicht abgefragt.
-     */
+    // neue Profile starten mit Rang 0, der waechst erst ueber das Quiz
     @Transactional
     public Benutzer anlegen(String vorname, String nachname) {
         vorname = Eingabe.pflichttext(vorname, "Der Vorname");
@@ -47,7 +39,6 @@ public class BenutzerService {
         return benutzerRepository.save(new Benutzer(vorname, nachname, 0));
     }
 
-    // Der aktuell in der Session gewaehlte Benutzer, oder leer wenn keiner gewaehlt ist.
     public Optional<Benutzer> ausSession(HttpSession session) {
         Object id = session.getAttribute(LoginInterceptor.SESSION_BENUTZER);
         if (id instanceof Integer benutzerID) {

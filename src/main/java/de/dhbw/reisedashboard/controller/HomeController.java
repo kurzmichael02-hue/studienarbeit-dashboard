@@ -9,11 +9,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 
 import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
 
-/**
- * Die Startseite (Dashboard). Bekommt den angemeldeten Benutzer vom LoginInterceptor und laesst den
- * DashboardService die Zahlen ausrechnen (anstehende Reisen, Budget, Vokabeln, Packliste,
- * Sprachfortschritt). Die Werte liegen danach im Model, die Oberflaeche zeigt sie nur noch an.
- */
+/** Die Startseite, die Zahlen kommen fertig aus dem DashboardService. */
 @Controller
 public class HomeController {
 

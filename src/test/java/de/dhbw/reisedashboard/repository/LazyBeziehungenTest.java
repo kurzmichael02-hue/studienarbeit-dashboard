@@ -19,16 +19,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Prueft, dass die Abfragen, deren Ergebnis die Controller ins Model legen, die Beziehungen
- * mitladen, die die Seiten anzeigen (reise.sprache, quiz.lektion, lektion.sprache). Beim Rendern
- * ist keine Datenbank-Sitzung mehr offen (open-in-view ist aus), ein nicht geladenes Feld gaebe
- * dort eine LazyInitializationException.
- *
- * Die Klasse laeuft deshalb bewusst OHNE @Transactional: mit einer Transaktion um den Test bliebe
- * die Sitzung offen und der Fehler fiele nie auf. Dafuer rollt hier nichts zurueck. Die Testdaten
- * haben eigene Namen und werden in @AfterEach wieder geloescht, Kinder vor Eltern.
- */
+/** Ohne @Transactional, sonst bliebe die Sitzung offen und ein nicht geladenes Feld fiele nie auf. */
 @SpringBootTest
 class LazyBeziehungenTest {
 
@@ -115,8 +106,7 @@ class LazyBeziehungenTest {
         assertEquals("LazyTest-Sprache", geladen.getSprache().getName());
     }
 
-    // Gegenprobe: ohne Graph bleibt eine Beziehung ungeladen und der Zugriff scheitert. Zeigt, dass
-    // die Tests oben wirklich ausserhalb einer Sitzung zugreifen und nicht zufaellig gruen sind.
+    // Gegenprobe: ohne Graph scheitert der Zugriff, die Tests oben sind also nicht zufaellig gruen
     @Test
     void ohneEntityGraphScheitertDerZugriffAusserhalbDerSitzung() {
         Quiz ohneGraph = quizRepository.findById(quiz.getQuizID()).orElseThrow();

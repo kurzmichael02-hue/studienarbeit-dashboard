@@ -9,20 +9,12 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.util.Optional;
 
-/**
- * Laesst nur Anfragen durch, bei denen in der Session ein Benutzer gewaehlt ist.
- * Kein Spring Security, weil die App nur im eigenen WLAN auf dem Pi laeuft und
- * die Profile ohne Passwort gewechselt werden (Profil-Auswahl wie am Fernseher).
- * Die Trennung der Benutzerdaten haengt trotzdem an dieser Session-Id.
- *
- * Das Profil wird hier einmal je Anfrage geladen und an die Anfrage gehaengt. Die Controller
- * holen es von dort (@RequestAttribute) und fragen die Datenbank nicht noch einmal.
- */
+/** Laesst nur Anfragen durch, bei denen in der Session ein Profil gewaehlt ist. */
 public class LoginInterceptor implements HandlerInterceptor {
 
     public static final String SESSION_BENUTZER = "benutzerId";
 
-    // Unter diesem Namen haengt das Profil der Sitzung an der Anfrage und liegt im Model jeder Seite.
+    // unter dem Namen haengt das Profil an der Anfrage und im Model
     public static final String AKTIVES_PROFIL = "aktivesProfil";
 
     private final BenutzerService benutzerService;
@@ -40,9 +32,7 @@ public class LoginInterceptor implements HandlerInterceptor {
                 request.setAttribute(AKTIVES_PROFIL, benutzer.get());
                 return true;
             }
-            // Die Sitzung zeigt auf ein Profil, das es nicht mehr gibt (Datenbank neu aufgesetzt,
-            // Browser noch offen). Mit ihr kommt man nirgends mehr hin, also weg damit, sonst
-            // endete jede Seite mit einem 500er statt auf der Profilauswahl.
+            // Profil der Sitzung gibt es nicht mehr: Sitzung weg, sonst 500 auf jeder Seite
             session.invalidate();
         }
         response.sendRedirect(request.getContextPath() + "/login");

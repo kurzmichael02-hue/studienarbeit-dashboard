@@ -15,13 +15,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Startet die Anwendung mit der application.properties des Betriebs statt mit der der Tests und
- * gibt ihr einen Datenordner vor. Die anderen Tests laufen gegen die In-Memory-Datenbank und
- * sehen deshalb nicht, ob die Datei am vorgegebenen Ort landet und einen Neustart uebersteht.
- * Der Ordner ist ein Wegwerf-Ordner von JUnit, die echte Datei unter ./data bleibt unberuehrt.
- * Dazu die Sitzungsdauer, die ebenfalls nur in der application.properties des Betriebs steht.
- */
+/** Startet mit der application.properties des Betriebs, der Datenordner ist ein Wegwerf-Ordner von JUnit. */
 class DatenordnerTest {
 
     @TempDir
@@ -36,18 +30,15 @@ class DatenordnerTest {
         }
 
         assertTrue(Files.exists(ordner.resolve("reisedashboard.mv.db")));
-        // Eine reisedashboard.trace.db daneben ist hier kein Fehler: Maven laesst die Tests mit
-        // eingeschalteten Java-Assertions laufen, und dann bricht H2 2.4.240 das Aufraeumen der
-        // Datei beim Schliessen manchmal mit einer eigenen Assertion ab (FreeSpaceBitSet). Im
-        // Betrieb sind Assertions aus. Entscheidend ist, dass die Daten danach noch da sind.
+        // eine reisedashboard.trace.db daneben ist kein Fehler: H2 2.4.240 bricht das Aufraeumen
+        // unter Java-Assertions (Maven-Tests) manchmal ab, im Betrieb sind die aus
 
         try (ConfigurableApplicationContext zweiterStart = starte()) {
             assertTrue(zweiterStart.getBean(BenutzerRepository.class).findById(profilId).isPresent());
         }
     }
 
-    // Gefragt wird der laufende Server und nicht die Einstellung: so faellt auch auf, wenn der
-    // Wert zwar in der Datei steht, aber nicht bei Tomcat ankommt. Ohne Angabe waeren es 30 Minuten.
+    // gefragt wird der laufende Server, nicht die Einstellung; ohne Angabe waeren es 30 Minuten
     @Test
     void sitzungLaeuftImBetriebErstNachZwoelfStundenAb() {
         try (ConfigurableApplicationContext start = starte()) {

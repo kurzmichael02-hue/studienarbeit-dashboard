@@ -11,10 +11,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Prueft das Anlegen eines Profils: Vor- und Nachname muessen ausgefuellt sein und in die
- * Spalte passen, gespeichert wird ohne Leerraum am Rand. Dazu die Reihenfolge der Profilauswahl.
- */
 @SpringBootTest
 @Transactional
 class BenutzerServiceTest {

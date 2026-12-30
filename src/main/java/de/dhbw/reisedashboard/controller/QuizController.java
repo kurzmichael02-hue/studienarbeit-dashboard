@@ -26,15 +26,11 @@ import java.util.Map;
 
 import static de.dhbw.reisedashboard.config.LoginInterceptor.AKTIVES_PROFIL;
 
-/**
- * Steuert das Quiz und die Highscore-Seite. Sprache und Lektion waehlen, das Quiz spielen, die
- * Antworten abschicken und das Ergebnis sehen. Die Punkte vergibt der {@link QuizService}, hier wird
- * nur zwischen Browser und Service vermittelt; der angemeldete Benutzer kommt vom LoginInterceptor.
- */
+/** Quiz und Highscore, die Punkte vergibt der QuizService. */
 @Controller
 public class QuizController {
 
-    // Name des Formularfelds einer Antwort, dahinter haengt die Vokabel-Id: antwort_17.
+    // dahinter haengt die Vokabel-Id: antwort_17
     private static final String ANTWORT_FELD = "antwort_";
 
     private final QuizService quizService;
@@ -51,14 +47,12 @@ public class QuizController {
         this.vokabelRepository = vokabelRepository;
     }
 
-    // Sprachauswahl fuers Quiz.
     @GetMapping("/quiz")
     public String sprachen(Model model) {
         model.addAttribute("sprachen", spracheRepository.findAll());
         return "quiz-sprachen";
     }
 
-    // Lektionen einer Sprache.
     @GetMapping("/quiz/sprache/{spracheId}")
     public String lektionen(@PathVariable Integer spracheId, Model model) {
         Sprache sprache = spracheRepository.findById(spracheId)
@@ -68,7 +62,6 @@ public class QuizController {
         return "quiz-lektionen";
     }
 
-    // Das Quiz einer Lektion: die Fragen mit gemischten Antwortmoeglichkeiten.
     @GetMapping("/quiz/lektion/{lektionId}")
     public String quiz(@PathVariable Integer lektionId, Model model) {
         Lektion lektion = lektion(lektionId);
@@ -77,14 +70,7 @@ public class QuizController {
         return "quiz";
     }
 
-    // Antworten auswerten und zum Ergebnis weiterleiten. Jede Frage schickt ihre Antwort in einem
-    // eigenen Feld "antwort_<vokabelID>". Zwei parallele Listen (Ids und Antworten) gehen nicht:
-    // der Browser laesst eine nicht beantwortete Frage einfach weg, dann verrutschen alle
-    // folgenden Antworten um eine Stelle. Welche Fragen es gibt, bestimmt die Lektion in der
-    // Datenbank und nicht das Formular.
-    // Was je Frage gewaehlt wurde und richtig gewesen waere, geht als "auswertung" einmalig mit
-    // der Weiterleitung mit (liegt bis dahin in der Sitzung, nicht in der URL und nicht in der
-    // Datenbank).
+    // ein Feld je Frage: bei zwei Listen verrutschen die Antworten, wenn eine Frage offen bleibt
     @PostMapping("/quiz/lektion/{lektionId}")
     public String auswerten(@PathVariable Integer lektionId, @RequestParam Map<String, String> felder,
                             @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, RedirectAttributes weiterleitung) {
@@ -101,7 +87,7 @@ public class QuizController {
         return "redirect:/quiz/ergebnis/" + ergebnis.quiz().getQuizID();
     }
 
-    // Das Ergebnis einer Quiz-Runde, aber nur die eigene (sonst 404 ueber die URL).
+    // nur die eigene Runde, sonst 404
     @GetMapping("/quiz/ergebnis/{quizId}")
     public String ergebnis(@PathVariable Integer quizId, @RequestAttribute(AKTIVES_PROFIL) Benutzer benutzer, Model model) {
         Quiz quiz = quizService.ergebnisFuerBenutzer(quizId, benutzer)
@@ -110,7 +96,6 @@ public class QuizController {
         return "quiz-ergebnis";
     }
 
-    // Die Highscore-Liste ueber alle Profile.
     @GetMapping("/highscore")
     public String highscore(Model model) {
         model.addAttribute("rangliste", quizService.highscore());

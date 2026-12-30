@@ -16,17 +16,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Der Quiz-Teil: aus den Vokabeln einer Lektion Multiple-Choice-Fragen bauen, die Antworten
- * auswerten und das Ergebnis speichern. Jede richtige Antwort gibt einen Punkt; die Punkte erhoehen
- * den Rang des Benutzers (das ist der Highscore). Ausgewertet wird immer gegen die Datenbank, nicht
- * gegen das, was die Seite mitschickt, damit man sich die Punkte nicht erschummeln kann.
- */
+/** Baut Quiz-Fragen und wertet sie gegen die Datenbank aus, nicht gegen das, was die Seite schickt. */
 @Service
 public class QuizService {
 
-    // So viele Antwortmoeglichkeiten pro Frage (eine richtige plus Ablenker), sofern genug
-    // Vokabeln in der Lektion sind.
+    // eine richtige plus Ablenker, sofern die Lektion genug Vokabeln hat
     private static final int OPTIONEN_PRO_FRAGE = 4;
 
     private final VokabelRepository vokabelRepository;
@@ -40,11 +34,6 @@ public class QuizService {
         this.benutzerRepository = benutzerRepository;
     }
 
-    /**
-     * Baut die Fragen fuer eine Lektion: pro Vokabel eine Frage, als Optionen die richtige deutsche
-     * Bedeutung plus bis zu drei Ablenker aus derselben Lektion, gemischt. Reihenfolge der Fragen
-     * und der Optionen ist zufaellig, damit es sich nicht einpraegt.
-     */
     public List<QuizFrage> fragen(Lektion lektion) {
         List<Vokabel> vokabeln = new ArrayList<>(vokabelRepository.findByLektion(lektion));
         List<String> alleBedeutungen = new ArrayList<>();
@@ -55,9 +44,7 @@ public class QuizService {
         Collections.shuffle(vokabeln);
         List<QuizFrage> fragen = new ArrayList<>();
         for (Vokabel vokabel : vokabeln) {
-            // Ablenker sind die anderen Bedeutungen der Lektion. Die richtige selbst und doppelte
-            // fliegen raus, sonst stuende dieselbe Antwort zweimal zur Auswahl (zwei Vokabeln
-            // koennen dieselbe deutsche Bedeutung haben).
+            // richtige und doppelte Bedeutungen raus, sonst steht dieselbe Antwort zweimal da
             List<String> ablenker = new ArrayList<>();
             for (String bedeutung : alleBedeutungen) {
                 if (!bedeutung.equalsIgnoreCase(vokabel.getDeutsch()) && !ablenker.contains(bedeutung)) {
@@ -82,18 +69,7 @@ public class QuizService {
         return fragen;
     }
 
-    /**
-     * Wertet die abgegebenen Antworten aus und speichert das Ergebnis. {@code antworten} bildet die
-     * Vokabel-Id auf die gewaehlte deutsche Bedeutung ab. Fuer jede Vokabel wird gegen die Datenbank
-     * geprueft; jede richtige Antwort ist ein Punkt. Die Punkte kommen auf den Rang des Benutzers.
-     *
-     * Gezaehlt werden die Vokabeln der Lektion, also genau die Fragen, die {@link #fragen} stellt.
-     * Eine Frage ohne Antwort ist damit falsch, und Antworten zu Vokabeln anderer Lektionen fallen
-     * weg. Wuerde die Zahl der Fragen aus den abgegebenen Antworten kommen, ergaebe ein Formular
-     * mit nur einer (richtigen) Antwort "1 von 1".
-     *
-     * @return das gespeicherte Quiz-Ergebnis und je Frage die Auswertung fuer die Ergebnisseite.
-     */
+    // zaehlt die Vokabeln der Lektion, nicht die Antworten, sonst gaebe eine einzige richtige "1 von 1"
     @Transactional
     public QuizAuswertung auswerten(Benutzer benutzer, Lektion lektion, Map<Integer, String> antworten) {
         List<Vokabel> vokabeln = vokabelRepository.findByLektion(lektion);
@@ -115,13 +91,10 @@ public class QuizService {
         return new QuizAuswertung(quiz, auswertung);
     }
 
-    // Eine Quiz-Runde, aber nur wenn sie dem Benutzer gehoert. Leer, wenn es sie nicht gibt oder
-    // sie einem anderen Profil gehoert; der Controller macht daraus ein 404.
     public Optional<Quiz> ergebnisFuerBenutzer(Integer quizID, Benutzer benutzer) {
         return quizRepository.findByQuizIDAndBenutzer(quizID, benutzer);
     }
 
-    // Die Highscore-Liste: alle Profile nach Rang absteigend, bei gleichem Rang nach Name.
     public List<Benutzer> highscore() {
         return benutzerRepository.findAllByOrderByRangDescNachnameAscVornameAscBenutzerIDAsc();
     }

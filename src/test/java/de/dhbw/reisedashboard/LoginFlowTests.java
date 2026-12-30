@@ -62,7 +62,7 @@ class LoginFlowTests {
                 .andExpect(status().isOk());
     }
 
-    // Das Profil wurde geloescht (oder die Datenbank neu aufgesetzt), der Browser hat die Sitzung noch.
+    // Profil geloescht, der Browser hat die Sitzung noch
     @Test
     void sitzungAufGeloeschtesProfilWirdVerworfenUndLandetAufDerProfilauswahl() throws Exception {
         MockHttpSession fuerGet = sessionVon(benutzerId);

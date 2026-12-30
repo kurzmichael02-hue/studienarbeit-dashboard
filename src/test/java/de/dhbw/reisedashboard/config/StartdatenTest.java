@@ -15,11 +15,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueft die Startdaten: jede der drei Sprachen hat die Grundwoerter und die Wendungen fuer
- * Flughafen, Restaurant und Taxi, ein zweiter Start verdoppelt nichts, und eine Datenbank, der
- * eine Lektion fehlt, bekommt genau diese nachgeladen.
- */
 @SpringBootTest
 @Transactional
 class StartdatenTest {

@@ -5,17 +5,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-/**
- * Datenzugriff auf die Benutzer. Beide Listen sind bis zur Kennung durchsortiert: ohne festgelegte
- * Reihenfolge bei Gleichstand liefert die Datenbank die Zeilen, wie sie gerade liegen, und zwei
- * Profile koennen von einem Aufruf zum naechsten die Plaetze tauschen.
- */
+/** Beide Listen sortieren bis zur Kennung durch, sonst tauschen Profile bei Gleichstand die Plaetze. */
 public interface BenutzerRepository extends JpaRepository<Benutzer, Integer> {
 
-    // Profile nach Rang absteigend, fuer die Highscore-Liste. Der Rang ist die Summe der
-    // im Quiz erreichten Punkte.
+    // fuer den Highscore, der Rang ist die Summe der Quiz-Punkte
     List<Benutzer> findAllByOrderByRangDescNachnameAscVornameAscBenutzerIDAsc();
 
-    // Profile nach Name, fuer die Profilauswahl beim Login.
+    // fuer die Profilauswahl
     List<Benutzer> findAllByOrderByNachnameAscVornameAscBenutzerIDAsc();
 }

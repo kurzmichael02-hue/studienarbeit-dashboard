@@ -14,14 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Legt beim Start die Startdaten an, damit die App nicht leer ist: drei Sprachen (Russisch,
- * Japanisch, Koreanisch) mit je einer Lektion aus Reise-Grundwoertern und drei Lektionen mit
- * Wendungen fuer Reisesituationen (Flughafen, Restaurant, Taxi). Angelegt wird nur, was noch
- * fehlt, damit sich bei einem Neustart nichts verdoppelt.
- * Die Umschrift orientiert sich an ISO 9, Hepburn und Revised Romanization, schreibt aber ohne
- * diakritische Zeichen (zh, ou) und einzelne Woerter lautnah (Jeda).
- */
+/** Legt beim Start an, was an Startdaten fehlt. Umschrift ohne diakritische Zeichen (zh, ou). */
 @Component
 public class Startdaten implements ApplicationRunner {
 
@@ -36,8 +29,7 @@ public class Startdaten implements ApplicationRunner {
         this.vokabelRepository = vokabelRepository;
     }
 
-    // Eine Transaktion um alles: bricht der Start mittendrin ab, bleibt sonst eine Lektion mit
-    // halbem Wortbestand liegen. Weil es sie dann schon gibt, wuerde sie nie mehr aufgefuellt.
+    // eine Transaktion um alles, sonst bleibt bei einem Abbruch eine halbe Lektion liegen
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
@@ -198,8 +190,7 @@ public class Startdaten implements ApplicationRunner {
         });
     }
 
-    // Legt nur an, was fehlt: Eine Datenbank aus einer aelteren Version bekommt so die Lektionen,
-    // die seitdem dazugekommen sind, ohne dass die vorhandenen ein zweites Mal entstehen.
+    // nur was fehlt: alte Datenbanken bekommen so die neuen Lektionen, ohne Doppelte
     private void lektionMit(String spracheName, String lektionName, String[][] woerter) {
         Sprache sprache = spracheRepository.findFirstByName(spracheName)
                 .orElseGet(() -> spracheRepository.save(new Sprache(spracheName)));

@@ -42,15 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Prueft die Wege (Routen) des ReiseControllers: ohne Login kommt man nicht rein, und das
- * Anlegen einer Reise sowie das Nachtragen einer Ausgabe leiten auf die richtige Seite um
- * und speichern, was eingegeben wurde.
- * Dazu das Bearbeiten und Loeschen der Reise und ihrer Eintraege. Jeder schreibende Weg einer
- * Reise wird auch mit einem fremden Profil aufgerufen (404, nichts veraendert), dazu kommen
- * unbekannte Kennungen.
- * Die GET-Ansichten werden hier nicht gerendert, weil die Thymeleaf-Templates noch fehlen.
- */
+/** Die GET-Ansichten werden nicht gerendert, weil die Templates noch fehlen. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -104,7 +96,7 @@ class ReiseControllerTest {
                         .param("startdatum", "2027-03-01")
                         .param("enddatum", "2027-03-14"))
                 .andExpect(status().is3xxRedirection())
-                // Ein Muster wie "/reisen/*" reicht hier nicht, darauf passt auch der Fehlerweg "/reisen/neu".
+                // "/reisen/*" reicht nicht, darauf passt auch der Fehlerweg "/reisen/neu"
                 .andExpect(redirectedUrl("/reisen/" + gespeicherteReise().getReiseID()))
                 .andExpect(flash().attributeCount(0));
 
@@ -127,7 +119,7 @@ class ReiseControllerTest {
                         .param("betrag", "300.00"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/reisen/" + reise.getReiseID()))
-                // Das Ziel ist bei Erfolg und Ablehnung dasselbe, erst die fehlende Meldung zeigt den Erfolg.
+                // Ziel ist bei Erfolg und Ablehnung gleich, erst die fehlende Meldung zeigt den Erfolg
                 .andExpect(flash().attributeCount(0));
 
         List<Ausgabe> ausgaben = reiseService.ausgaben(reise);
@@ -141,7 +133,6 @@ class ReiseControllerTest {
         Reise reise = reiseService.reiseAnlegen(benutzer, sprache, "Samara", "Russland",
                 new BigDecimal("1000.00"), LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 14));
 
-        // Ein zweites Profil versucht, die Reise des ersten ueber die URL zu oeffnen.
         Benutzer anderer = benutzerRepository.save(new Benutzer("Schayan", "Goudarzi", 0));
         MockHttpSession andereSession = new MockHttpSession();
         andereSession.setAttribute(LoginInterceptor.SESSION_BENUTZER, anderer.getBenutzerID());
@@ -156,8 +147,7 @@ class ReiseControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // Die drei Wege, die einer Reise etwas hinzufuegen. Jedes Formular schickt nur seine eigenen
-    // Felder; hier gehen alle mit, was der jeweilige Weg nicht kennt, ignoriert er.
+    // alle Felder gehen mit, was ein Weg nicht kennt, ignoriert er
     @ParameterizedTest
     @ValueSource(strings = {"aktivitaet", "ausgabe", "packliste"})
     void fremdesProfilKannEinerReiseNichtsHinzufuegen(String weg) throws Exception {
@@ -208,8 +198,7 @@ class ReiseControllerTest {
         assertEquals(0, reiseService.ausgaben(reise).size());
     }
 
-    // Ein Komma statt Punkt laesst sich nicht in eine Zahl umwandeln. Spring weist die Anfrage ab,
-    // bevor der Controller laeuft; eine Meldung fuer den Nutzer gibt es auf diesem Weg nicht.
+    // Komma statt Punkt: Spring weist das ab, bevor der Controller laeuft, ohne Meldung
     @Test
     void betragMitKommaGibtVierHundertUndSpeichertNichts() throws Exception {
         Reise reise = reiseService.reiseAnlegen(benutzer, sprache, "Tokio", "Japan",
@@ -499,8 +488,7 @@ class ReiseControllerTest {
         Reise reise = tokio();
         Model model = new ExtendedModelMap();
 
-        // Direkt aufgerufen und nicht ueber MockMvc, weil die Vorlage reise-bearbeiten noch fehlt
-        // und das Rendern daran scheitern wuerde.
+        // direkt statt ueber MockMvc, weil die Vorlage reise-bearbeiten noch fehlt
         String ansicht = reiseController.bearbeitenForm(reise.getReiseID(), benutzer, model);
 
         assertEquals("reise-bearbeiten", ansicht);
@@ -845,14 +833,12 @@ class ReiseControllerTest {
                 new BigDecimal("2000.00"), LocalDate.of(2027, 4, 1), LocalDate.of(2027, 4, 20));
     }
 
-    // Die eine Reise, die der Test gerade ueber die Route angelegt hat.
     private Reise gespeicherteReise() {
         List<Reise> reisen = reiseService.reisenVonBenutzer(benutzer);
         assertEquals(1, reisen.size());
         return reisen.get(0);
     }
 
-    // Ein zweites Profil mit eigener Sitzung, das an die Daten des ersten nicht herankommen darf.
     private MockHttpSession fremdeSession() {
         Benutzer anderer = benutzerRepository.save(new Benutzer("Schayan", "Goudarzi", 0));
         MockHttpSession andereSession = new MockHttpSession();
@@ -860,15 +846,14 @@ class ReiseControllerTest {
         return andereSession;
     }
 
-    // Eine Reise, die dem zweiten Profil selbst gehoert. Damit laesst sich pruefen, dass es auch
-    // ueber seine eigene Reise nicht an einen Eintrag des ersten Profils kommt.
+    // eigene Reise des zweiten Profils: auch darueber kommt es nicht an Eintraege des ersten
     private Reise reiseDesFremden(MockHttpSession fremde) {
         Integer benutzerId = (Integer) fremde.getAttribute(LoginInterceptor.SESSION_BENUTZER);
         return reiseService.reiseAnlegen(benutzerRepository.findById(benutzerId).orElseThrow(), sprache,
                 "Samara", "Russland", new BigDecimal("1000.00"), LocalDate.of(2027, 3, 1), LocalDate.of(2027, 3, 14));
     }
 
-    // Schickt das Bearbeiten-Formular ab. Sprache, Land und Budget bleiben, wie tokio() sie anlegt.
+    // Sprache, Land und Budget bleiben, wie tokio() sie anlegt
     private ResultActions bearbeiten(Integer reiseId, MockHttpSession wer, String ziel,
                                      String startdatum, String enddatum) throws Exception {
         return mockMvc.perform(post("/reisen/" + reiseId + "/bearbeiten").session(wer)

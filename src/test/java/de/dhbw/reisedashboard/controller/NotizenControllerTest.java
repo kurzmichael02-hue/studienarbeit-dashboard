@@ -22,10 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Prueft das Anlegen und Loeschen von Notizen ueber die Route: die eigene geht weg, eine fremde
- * oder unbekannte gibt 404, und es bleibt stehen, was da war.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

@@ -28,11 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Prueft die Vokabel-Logik: neue Vokabeln sind faellig, eine richtige Antwort rueckt die Karte
- * ein Fach hoeher (dann heute nicht mehr faellig), eine falsche haelt sie in Fach 1. Die Uhr ist
- * gestellt, damit zwischen den Uebungen Tage vergehen koennen.
- */
+/** Die Uhr ist gestellt, damit zwischen den Uebungen Tage vergehen koennen. */
 @SpringBootTest
 @Transactional
 class VokabelServiceTest {
@@ -113,8 +109,7 @@ class VokabelServiceTest {
 
         assertEquals("1", fortschrittVon(haus).getStatus());
 
-        // Nach dem Ueben ist die Karte heute nicht noch einmal faellig (Fach 1 = 1 Tag Pause),
-        // heute bleibt nur die ungeuebte "baum".
+        // Fach 1 = 1 Tag Pause, heute bleibt nur die ungeuebte "baum"
         List<Vokabel> faellig = vokabelService.faelligeVokabeln(benutzer, lektion);
         assertEquals(1, faellig.size());
         assertEquals("Baum", faellig.get(0).getDeutsch());
