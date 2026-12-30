@@ -11,9 +11,9 @@ Ein lokal auf einem Raspberry Pi betriebenes, offlinefähiges Dashboard, das Rei
 - Betreuer: Jürgen Schultheis (Kontakt über Discord)
 
 Aufgabenteilung:
-- Michael: Systemarchitektur, Backend (Controller, Services, Repositories), Geschäftslogik, Tests, Security
-- Schayan: Frontend (Thymeleaf + Bootstrap), Datenmodell (Entities), Raspberry-Pi-Einrichtung, Deployment, Usability-Tests
-- Gemeinsam: Konzept, Marktanalyse, Umfrage, Wireframes, Evaluation, Dokumentation
+- Michael: Umfrage, Systemarchitektur, Backend (Controller, Services, Repositories), Geschäftslogik, Tests, Security
+- Schayan: Frontend (Thymeleaf + Bootstrap), Datenmodell und Datenbankanbindung (Entities), Raspberry-Pi-Einrichtung, Deployment, Usability-Tests
+- Gemeinsam: Konzept, Marktanalyse, Wireframes, Evaluation, Dokumentation
 
 ## Tech-Stack
 - Backend: Java + Spring Boot
@@ -36,7 +36,7 @@ Aufgabenteilung:
 - `/src` - Spring-Boot-Anwendung
 
 ## Arbeitsweise
-- Zwei Branches: `dev` (da wird gearbeitet) und `main` (stabil, immer lauffähig, da liest der Betreuer).
+- Zwei Branches: `dev` (da wird gearbeitet) und `main` (geprüfter Stand, da liest der Betreuer).
 - Code geht direkt auf `dev`. Vor dem Push `git pull`, dann `mvn test`, dann pushen. Ist ein Stand fertig und getestet, geht er als Pull Request von `dev` nach `main`.
 - Der Bericht liegt direkt auf `main`. Overleaf hat für unsere Größe nicht mehr gereicht (Compile-Timeout im Free-Plan), deshalb wird lokal mit `latexmk -pdf main.tex` gebaut (MiKTeX oder TeX Live, biber muss dabei sein).
 - Pro Funktion steht erst die Logik mit Tests (Michael), dann kommt die Oberfläche dazu (Schayan).
